@@ -22,10 +22,11 @@
     "commands": [
       "whoami",
       "email",
+      "cat resume",
       "execute"
     ],
-    "speed": 8,
-    "startDelayMs": 500,
+    "speed": 5,
+    "startDelayMs": 450,
     "showOnce": false
   },
   "depot": {
