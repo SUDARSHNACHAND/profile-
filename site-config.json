@@ -1,0 +1,210 @@
+{
+  "terminal": {
+    "name": "SUDARSHNA CHAND M S",
+    "dob": "04-11-2005",
+    "promptHost": "sudhan@linux-workstation",
+    "promptDir": "~/HOME",
+    "promptBranch": "main",
+    "uname": "Linux linux-workstation 6.8.0-45-generic #45-Ubuntu SMP PREEMPT_DYNAMIC x86_64 GNU/Linux",
+    "customCommands": [
+      {
+        "cmd": "email",
+        "output": "sudarshanachand007@gmail.com"
+      },
+      {
+        "cmd": "whoami",
+        "output": "AGE : 21"
+      }
+    ]
+  },
+  "notification": {
+    "title": "Run these commands",
+    "commands": [
+      "whoami",
+      "email",
+      "execute"
+    ],
+    "speed": 8,
+    "startDelayMs": 500,
+    "showOnce": false
+  },
+  "depot": {
+    "brand": "SUDARSHNA // DEPOT",
+    "statusYear": "2026",
+    "containers": {
+      "home": {
+        "kicker": "01 / HOME",
+        "headingBefore": "Hi, I'm ",
+        "headingAccent": "Sudarshna",
+        "headingAfter": ".",
+        "subtitle": "DevOps & Cloud Engineer (Fresher), Karaikudi, Tamil Nadu",
+        "body": "Building automated CI/CD pipelines, containerized infrastructure and scalable cloud deployments."
+      },
+      "projects": {
+        "kicker": "03 / PROJECTS",
+        "headingBefore": "Featured ",
+        "headingAccent": "projects",
+        "headingAfter": ".",
+        "items": [
+          {
+            "title": "AutoPulse – Vehicle Health Monitoring Platform",
+            "stack": "Flask, Socket.IO, Docker, GitHub Actions, Kubernetes",
+            "desc": "Live telemetry for 4 vehicles, with 23 passing Pytest tests; 3-job GitHub Actions pipeline pushing to Docker Hub; Deployed on Minikube",
+            "bullets": [
+              "Live telemetry for 4 vehicles, with 23 passing Pytest tests",
+              "3-job GitHub Actions pipeline pushing to Docker Hub",
+              "Deployed on Minikube"
+            ],
+            "repoUrl": "https://github.com/SUDARSHNACHAND/auto_pulse",
+            "repoLabel": "github.com/SUDARSHNACHAND/auto_pulse"
+          },
+          {
+            "title": "CI/CD Pipeline and Cloud-Native Deployment of a Flask App",
+            "stack": "Jenkins, Docker, Kubernetes, Terraform, Prometheus, Grafana",
+            "desc": "Jenkins pipeline triggered by GitHub Webhooks, deploying on Kubernetes; Infrastructure as code with Terraform; Monitoring with Prometheus and Grafana, exposed via Cloudflare Tunnel",
+            "bullets": [
+              "Jenkins pipeline triggered by GitHub Webhooks, deploying on Kubernetes",
+              "Infrastructure as code with Terraform",
+              "Monitoring with Prometheus and Grafana, exposed via Cloudflare Tunnel"
+            ]
+          },
+          {
+            "title": "Automated CI/CD Deployment on AWS EC2",
+            "stack": "Jenkins, Docker, Linux, AWS EC2",
+            "desc": "Push-to-deploy pipeline from GitHub to an EC2 instance",
+            "bullets": [
+              "Push-to-deploy pipeline from GitHub to an EC2 instance"
+            ]
+          }
+        ]
+      },
+      "skills": {
+        "kicker": "04 / SKILLS",
+        "headingBefore": "What's in the ",
+        "headingAccent": "stack",
+        "headingAfter": ".",
+        "groups": [
+          {
+            "label": "CI/CD",
+            "chips": [
+              "Jenkins",
+              "GitHub Actions",
+              "Git",
+              "GitHub"
+            ]
+          },
+          {
+            "label": "Containers",
+            "chips": [
+              "Docker",
+              "Docker Compose",
+              "Kubernetes",
+              "Minikube"
+            ]
+          },
+          {
+            "label": "Cloud/IaC",
+            "chips": [
+              "AWS EC2",
+              "Terraform"
+            ]
+          },
+          {
+            "label": "Monitoring",
+            "chips": [
+              "Prometheus",
+              "Grafana"
+            ]
+          },
+          {
+            "label": "OS and Networking",
+            "chips": [
+              "Linux",
+              "TCP/IP",
+              "DNS",
+              "HTTP/HTTPS"
+            ]
+          },
+          {
+            "label": "Languages",
+            "chips": [
+              "Python",
+              "Java",
+              "C++",
+              "JavaScript"
+            ]
+          },
+          {
+            "label": "Web and DB",
+            "chips": [
+              "HTML",
+              "CSS",
+              "Flask",
+              "MySQL"
+            ]
+          },
+          {
+            "label": "Tools",
+            "chips": [
+              "Pandas",
+              "NumPy",
+              "Scikit-learn",
+              "OpenCV",
+              "Pytest",
+              "Figma"
+            ]
+          }
+        ],
+        "chips": [
+          "Jenkins",
+          "GitHub Actions",
+          "Git",
+          "GitHub",
+          "Docker",
+          "Docker Compose",
+          "Kubernetes",
+          "Minikube",
+          "AWS EC2",
+          "Terraform",
+          "Prometheus",
+          "Grafana",
+          "Linux",
+          "Python",
+          "Flask",
+          "MySQL"
+        ]
+      },
+      "about": {
+        "kicker": "02 / ABOUT",
+        "headingBefore": "A little ",
+        "headingAccent": "about",
+        "headingAfter": " me.",
+        "body": "Final-year CSE student seeking an entry-level DevOps or Cloud Engineer role. Experience with Jenkins, GitHub Actions, Docker, Kubernetes, Terraform, Prometheus and Grafana.",
+        "education": [
+          "B.E. CSE, Mount Zion College of Engineering and Technology, Pudukkottai, 2023–2027, CGPA 7.40/10.",
+          "Class XII: 63.67%."
+        ],
+        "internships": [
+          "DevOps Intern, Elevate Labs (Remote), Oct–Dec 2026",
+          "UI/UX Design Intern, Approtech R&D Solutions, Chennai, Jun–Jul 2026",
+          "AI Intern, SD Pro Solutions, Trichy, Jun–Jul 2025",
+          "IoT Intern, Imbed Software, Karaikudi, Mar 2024"
+        ],
+        "courses": [
+          "Decoding DevOps – From Basics to Advanced Projects with AI (Udemy), in progress"
+        ]
+      },
+      "contact": {
+        "kicker": "05 / CONTACT",
+        "headingBefore": "Let's ",
+        "headingAccent": "connect",
+        "headingAfter": ".",
+        "body": "Open to entry-level DevOps & Cloud Engineer opportunities.",
+        "email": "sudarshanachand007@gmail.com",
+        "phone": "+91 7598411449",
+        "githubUrl": "https://github.com/SUDARSHNACHAND",
+        "linkedinUrl": "https://www.linkedin.com/in/sudarshna-chand-m-s-8a8917291"
+      }
+    }
+  }
+}

@@ -43,6 +43,7 @@ const PUBLIC_FILES = new Set([
   "depot.css",
   "depot.js",
   "site-sync.js",
+  "site-config.json",
   "notification-config.js",
   "paper-plane-notify.css",
   "paper-plane-notify.js",

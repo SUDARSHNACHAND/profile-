@@ -14,6 +14,10 @@
         cmd: "email",
         output: "sudarshanachand007@gmail.com",
       },
+      {
+        cmd: "whoami",
+        output: "AGE : 21",
+      },
     ],
   };
 
@@ -828,7 +832,18 @@
 
     if (trimmed === "whoami") {
       track("command", "whoami");
-      appendHistoryEntry(rawInput, createWhoamiOutput(), promptStatus);
+      const out = createWhoamiOutput();
+      const customWhoami = findCustomCommand("whoami");
+      if (customWhoami && customWhoami.output) {
+        const extra = document.createElement("div");
+        extra.className = "cmd-output custom-cmd-card";
+        extra.style.display = "block";
+        extra.style.width = "fit-content";
+        extra.style.marginTop = "6px";
+        extra.textContent = customWhoami.output;
+        out.appendChild(extra);
+      }
+      appendHistoryEntry(rawInput, out, promptStatus);
       updateRightStatusBadge(true);
       terminalBody.scrollTop = terminalBody.scrollHeight;
       return;

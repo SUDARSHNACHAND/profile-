@@ -5,8 +5,8 @@
  */
 window.notificationConfig = {
   title: "Run these commands",
-  commands: ["whoami", "uname -a", "execute"],
-  speed: 6, // 1 (slowest) to 10 (fastest) typing speed
+  commands: ["whoami", "email", "execute"],
+  speed: 8, // 1 (slowest) to 10 (fastest) typing speed
   startDelayMs: 500,
   showOnce: false, // true = play once per browser session
 };

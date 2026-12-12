@@ -25,11 +25,14 @@
 
   let backendAvailable = null;
 
-  function isBackendEligibleOrigin() {
+  function isStaticHttpOrigin() {
     if (typeof window === "undefined") return false;
-    const proto = window.location.protocol;
+    return window.location.protocol === "http:" || window.location.protocol === "https:";
+  }
+
+  function isBackendEligibleOrigin() {
+    if (!isStaticHttpOrigin()) return false;
     const host = window.location.hostname || "";
-    if (proto !== "http:" && proto !== "https:") return false;
     if (host.endsWith(".github.io")) return false;
     return true;
   }
@@ -50,19 +53,37 @@
     }
   }
 
+  function fetchStaticFallback() {
+    if (!isStaticHttpOrigin()) return Promise.resolve(null);
+    return fetch("./site-config.json", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((cfg) => {
+        if (cfg) applyAndNotify(cfg);
+        return cfg;
+      })
+      .catch(() => null);
+  }
+
   function fetchConfig(force = false) {
     if (!force && configPromise) return configPromise;
-    if (!isBackendEligibleOrigin() || backendAvailable === false) {
+    if (!isStaticHttpOrigin()) {
       backendAvailable = false;
       configPromise = Promise.resolve(null);
       return configPromise;
+    }
+
+    if (!isBackendEligibleOrigin() || backendAvailable === false) {
+      backendAvailable = false;
+      const staticReq = fetchStaticFallback();
+      configPromise = staticReq;
+      return staticReq;
     }
 
     const req = fetch("/api/site-config", { cache: "no-store" })
       .then((res) => {
         if (!res.ok) {
           backendAvailable = false;
-          return null;
+          return fetchStaticFallback();
         }
         backendAvailable = true;
         return res.json();
@@ -76,7 +97,7 @@
       })
       .catch(() => {
         backendAvailable = false;
-        return null;
+        return fetchStaticFallback();
       });
 
     configPromise = req;
