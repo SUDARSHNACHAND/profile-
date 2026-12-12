@@ -754,6 +754,17 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pin }),
       });
+      const contentType = res.headers.get("content-type") || "";
+      if (!contentType.includes("application/json") || res.status === 404 || res.status === 405) {
+        const err = document.createElement("div");
+        err.className = "cmd-output cmd-error";
+        err.textContent =
+          "sudo: Admin login requires the local Node backend (`node server.js` at http://127.0.0.1:4173). Static hosting has no backend server.";
+        appendPinLine(masked, err);
+        exitSudoPinMode(false);
+        return;
+      }
+
       const data = await res.json().catch(() => ({}));
 
       if (res.ok && data.ok) {
@@ -847,6 +858,17 @@
 
     if (/^sudo\s*-\s*sudarshnachand$/i.test(trimmed)) {
       track("command", "Sudo - Sudarshnachand");
+      const host = window.location.hostname || "";
+      if (host.endsWith(".github.io") || window.location.protocol === "file:") {
+        const info = document.createElement("div");
+        info.className = "cmd-output cmd-error";
+        info.textContent =
+          "sudo: Admin Dashboard & 6-digit PIN auth require running `node server.js` locally (http://127.0.0.1:4173). Static GitHub Pages has no server backend.";
+        appendHistoryEntry(rawInput, info, promptStatus);
+        updateRightStatusBadge(false);
+        terminalBody.scrollTop = terminalBody.scrollHeight;
+        return;
+      }
       const info = document.createElement("div");
       info.className = "cmd-output sudo-info";
       info.textContent = "[sudo] authentication for Sudarshnachand (6-digit PIN required)";
