@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUDARSHNA // DEPOT — Cloud &amp; DevOps Portfolio</title>
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=cabinet-grotesk@400,500,700,800&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="depot.css" />
+</head>
+<body>
+  <div id="depot-entry-curtain" class="depot-entry-curtain" aria-hidden="true"></div>
+
+  <header class="depot-nav" role="banner">
+    <a href="#home" class="nav-brand" data-nav-target="home">
+      SUDARSHNA <span class="brand-slash">//</span> DEPOT
+    </a>
+
+    <nav class="nav-links" aria-label="Portfolio containers">
+      <button type="button" class="nav-link" data-section="home">Home</button>
+      <button type="button" class="nav-link" data-section="projects">Projects</button>
+      <button type="button" class="nav-link" data-section="skills">Skills</button>
+      <button type="button" class="nav-link" data-section="about">About</button>
+      <button type="button" class="nav-link" data-section="contact">Contact</button>
+    </nav>
+
+    <a href="#contact" id="lets-talk-btn" class="nav-cta" data-nav-target="contact">Let's Talk</a>
+  </header>
+
+  <main id="stage" class="depot-stage">
+    <div class="depot-status">
+      SUDARSHNA'S DEPOT • <span class="status-accent">5 CONTAINERS</span> • 2026
+    </div>
+
+    <!-- Animated Sea, Layered SVG Waves & Coastal Shoreline -->
+    <div id="sea-scene" class="sea-scene" aria-hidden="true">
+      <div class="sea-horizon-glow"></div>
+      <div class="sea-water-body"></div>
+
+      <div class="wave-band wave-band-far">
+        <svg class="wave-svg" viewBox="0 0 1440 140" preserveAspectRatio="none">
+          <path
+            class="wave-fill wave-fill-far"
+            d="M0,46 C120,22 240,22 360,46 C480,70 600,70 720,46 C840,22 960,22 1080,46 C1200,70 1320,70 1440,46 L1440,140 L0,140 Z"
+          />
+          <path
+            class="wave-foam wave-foam-far"
+            d="M0,46 C120,22 240,22 360,46 C480,70 600,70 720,46 C840,22 960,22 1080,46 C1200,70 1320,70 1440,46"
+          />
+        </svg>
+      </div>
+
+      <div class="wave-band wave-band-mid">
+        <svg class="wave-svg" viewBox="0 0 1440 140" preserveAspectRatio="none">
+          <path
+            class="wave-fill wave-fill-mid"
+            d="M0,50 C120,18 240,18 360,50 C480,82 600,82 720,50 C840,18 960,18 1080,50 C1200,82 1320,82 1440,50 L1440,140 L0,140 Z"
+          />
+          <path
+            class="wave-foam wave-foam-mid"
+            d="M0,50 C120,18 240,18 360,50 C480,82 600,82 720,50 C840,18 960,18 1080,50 C1200,82 1320,82 1440,50"
+          />
+        </svg>
+      </div>
+
+      <div class="wave-band wave-band-near">
+        <svg class="wave-svg" viewBox="0 0 1440 140" preserveAspectRatio="none">
+          <path
+            class="wave-fill wave-fill-near"
+            d="M0,52 C120,20 240,20 360,52 C480,84 600,84 720,52 C840,20 960,20 1080,52 C1200,84 1320,84 1440,52 L1440,140 L0,140 Z"
+          />
+          <path
+            class="wave-foam wave-foam-near"
+            d="M0,52 C120,20 240,20 360,52 C480,84 600,84 720,52 C840,20 960,20 1080,52 C1200,84 1320,84 1440,52"
+          />
+        </svg>
+      </div>
+
+      <div id="intro-wave-surge" class="intro-wave-surge">
+        <svg class="surge-svg" viewBox="0 0 1440 140" preserveAspectRatio="none">
+          <path
+            class="surge-fill"
+            d="M0,54 C120,22 240,22 360,54 C480,86 600,86 720,54 C840,22 960,22 1080,54 C1200,86 1320,86 1440,54 L1440,140 L0,140 Z"
+          />
+          <path
+            class="surge-foam"
+            d="M0,54 C120,22 240,22 360,54 C480,86 600,86 720,54 C840,22 960,22 1080,54 C1200,86 1320,86 1440,54"
+          />
+        </svg>
+      </div>
+
+      <div class="shoreline">
+        <div class="shore-wet-band"></div>
+        <div class="shore-foam-edge"></div>
+      </div>
+    </div>
+
+    <!-- Top Steel Gantry I-Beam Rail -->
+    <div id="gantry-rail" class="gantry-rail" aria-hidden="true">
+      <div class="rail-flange-top"></div>
+      <div class="rail-web">
+        <span class="rail-bolts"></span>
+      </div>
+      <div class="rail-flange-bottom"></div>
+    </div>
+
+    <!-- Moving Trolley + Hoist Wire Cables + Exact CRANE.png Hook -->
+    <div id="crane-assembly" class="crane-assembly" aria-hidden="true">
+      <div id="crane-trolley" class="crane-trolley">
+        <span class="trolley-wheel wheel-l"></span>
+        <span class="trolley-wheel wheel-r"></span>
+        <span class="trolley-hazard"></span>
+      </div>
+
+      <div id="hoist-cables" class="hoist-cables">
+        <span class="hoist-rope rope-left"></span>
+        <span class="hoist-rope rope-right"></span>
+      </div>
+
+      <div id="crane-hook-wrap" class="crane-hook-wrap">
+        <canvas id="crane-hook-canvas" class="crane-hook-canvas"></canvas>
+      </div>
+    </div>
+
+    <!-- Custom 4-Cable Steel Rigging Layer (containers/steels.png) -->
+    <div id="steels-rig" class="steels-rig" aria-hidden="true">
+      <canvas id="steels-canvas" class="steels-canvas"></canvas>
+    </div>
+
+    <!-- 3D Shipping Containers Pile -->
+    <div id="yard" class="yard">
+      <!-- 01 / HOME -->
+      <article class="container-slot" data-id="home" style="--accent: #e95420; z-index: 12;">
+        <div class="container-box">
+          <span class="rig-pin pin-fl" aria-hidden="true"></span>
+          <span class="rig-pin pin-fr" aria-hidden="true"></span>
+          <span class="rig-pin pin-bl" aria-hidden="true"></span>
+          <span class="rig-pin pin-br" aria-hidden="true"></span>
+
+          <div class="face face-back" aria-hidden="true"></div>
+          <div class="face face-left" aria-hidden="true"></div>
+          <div class="face face-right" aria-hidden="true"></div>
+          <div class="face face-top" aria-hidden="true"></div>
+          <div class="face face-bottom" aria-hidden="true"></div>
+
+          <div class="interior-cavity" inert>
+            <div class="interior-wall-left" aria-hidden="true"></div>
+            <div class="interior-wall-right" aria-hidden="true"></div>
+            <div class="interior-wall-top" aria-hidden="true"></div>
+            <div class="interior-wall-bottom" aria-hidden="true"></div>
+            <div class="interior-wall-back">
+              <div class="section-content section-content-centered">
+                <span class="section-kicker">01 / HOME</span>
+                <h2 class="section-heading" tabindex="-1">
+                  Hi, I'm <em class="heading-accent">Sudarshna</em>.
+                </h2>
+                <div class="chamber-scroll">
+                  <p class="home-role">
+                    DevOps &amp; Cloud Engineer (Fresher), Karaikudi, Tamil Nadu
+                  </p>
+                  <p class="section-body">
+                    Building automated CI/CD pipelines, containerized infrastructure and scalable
+                    cloud deployments.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="door door-left" aria-hidden="true">
+            <div class="door-front">
+              <canvas class="door-canvas"></canvas>
+              <span class="door-lock-bar"></span>
+            </div>
+            <div class="door-inner"></div>
+          </div>
+
+          <div class="door door-right" aria-hidden="true">
+            <div class="door-front">
+              <canvas class="door-canvas"></canvas>
+              <span class="door-lock-bar"></span>
+            </div>
+            <div class="door-inner"></div>
+          </div>
+
+          <button
+            type="button"
+            class="container-trigger"
+            aria-label="Open Home Container"
+          ></button>
+        </div>
+      </article>
+
+      <!-- 02 / PROJECTS -->
+      <article class="container-slot" data-id="projects" style="--accent: #ff9900; z-index: 16;">
+        <div class="container-box">
+          <span class="rig-pin pin-fl" aria-hidden="true"></span>
+          <span class="rig-pin pin-fr" aria-hidden="true"></span>
+          <span class="rig-pin pin-bl" aria-hidden="true"></span>
+          <span class="rig-pin pin-br" aria-hidden="true"></span>
+
+          <div class="face face-back" aria-hidden="true"></div>
+          <div class="face face-left" aria-hidden="true"></div>
+          <div class="face face-right" aria-hidden="true"></div>
+          <div class="face face-top" aria-hidden="true"></div>
+          <div class="face face-bottom" aria-hidden="true"></div>
+
+          <div class="interior-cavity" inert>
+            <div class="interior-wall-left" aria-hidden="true"></div>
+            <div class="interior-wall-right" aria-hidden="true"></div>
+            <div class="interior-wall-top" aria-hidden="true"></div>
+            <div class="interior-wall-bottom" aria-hidden="true"></div>
+            <div class="interior-wall-back">
+              <div class="section-content section-content-wide">
+                <div class="chamber-head chamber-head-split">
+                  <div class="chamber-title-group">
+                    <span class="section-kicker">03 / PROJECTS</span>
+                    <h2 class="section-heading" tabindex="-1">
+                      Featured <em class="heading-accent">projects</em>.
+                    </h2>
+                  </div>
+                  <div class="proj-pager" role="group" aria-label="Project pagination">
+                    <button
+                      type="button"
+                      id="proj-prev-btn"
+                      class="pager-btn"
+                      aria-label="Previous project"
+                    >
+                      ←
+                    </button>
+                    <span id="proj-indicator" class="pager-indicator" aria-live="polite">1/3</span>
+                    <button
+                      type="button"
+                      id="proj-next-btn"
+                      class="pager-btn"
+                      aria-label="Next project"
+                    >
+                      →
+                    </button>
+                  </div>
+                </div>
+                <div class="chamber-scroll">
+                  <div id="project-stage" class="project-stage">
+                    <h3 class="project-title">AutoPulse – Vehicle Health Monitoring Platform</h3>
+                    <div class="project-stack">
+                      <span class="stack-pill">Flask</span>
+                      <span class="stack-pill">Socket.IO</span>
+                      <span class="stack-pill">Docker</span>
+                      <span class="stack-pill">GitHub Actions</span>
+                      <span class="stack-pill">Kubernetes</span>
+                    </div>
+                    <ul class="project-bullets">
+                      <li>Live telemetry for 4 vehicles, with 23 passing Pytest tests</li>
+                      <li>3-job GitHub Actions pipeline pushing to Docker Hub</li>
+                      <li>
+                        Deployed on Minikube; GitHub:
+                        <a
+                          href="https://github.com/SUDARSHNACHAND/auto_pulse"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="chamber-inline-link"
+                        >
+                          github.com/SUDARSHNACHAND/auto_pulse ↗
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="door door-left" aria-hidden="true">
+            <div class="door-front">
+              <canvas class="door-canvas"></canvas>
+              <span class="door-lock-bar"></span>
+            </div>
+            <div class="door-inner"></div>
+          </div>
+
+          <div class="door door-right" aria-hidden="true">
+            <div class="door-front">
+              <canvas class="door-canvas"></canvas>
+              <span class="door-lock-bar"></span>
+            </div>
+            <div class="door-inner"></div>
+          </div>
+
+          <button
+            type="button"
+            class="container-trigger"
+            aria-label="Open Projects Container"
+          ></button>
+        </div>
+      </article>
+
+      <!-- 03 / SKILLS -->
+      <article class="container-slot" data-id="skills" style="--accent: #2496ed; z-index: 16;">
+        <div class="container-box">
+          <span class="rig-pin pin-fl" aria-hidden="true"></span>
+          <span class="rig-pin pin-fr" aria-hidden="true"></span>
+          <span class="rig-pin pin-bl" aria-hidden="true"></span>
+          <span class="rig-pin pin-br" aria-hidden="true"></span>
+
+          <div class="face face-back" aria-hidden="true"></div>
+          <div class="face face-left" aria-hidden="true"></div>
+          <div class="face face-right" aria-hidden="true"></div>
+          <div class="face face-top" aria-hidden="true"></div>
+          <div class="face face-bottom" aria-hidden="true"></div>
+
+          <div class="interior-cavity" inert>
+            <div class="interior-wall-left" aria-hidden="true"></div>
+            <div class="interior-wall-right" aria-hidden="true"></div>
+            <div class="interior-wall-top" aria-hidden="true"></div>
+            <div class="interior-wall-bottom" aria-hidden="true"></div>
+            <div class="interior-wall-back">
+              <div class="section-content section-content-wide">
+                <div class="chamber-head">
+                  <span class="section-kicker">04 / SKILLS</span>
+                  <h2 class="section-heading" tabindex="-1">
+                    What's in the <em class="heading-accent">stack</em>.
+                  </h2>
+                </div>
+                <div class="chamber-scroll">
+                  <div id="skills-groups-grid" class="skills-groups-grid" aria-label="Grouped technical skills">
+                    <div class="skill-group">
+                      <h3 class="skill-group-title">CI/CD</h3>
+                      <div class="skill-group-chips">
+                        <span class="skill-chip">Jenkins</span>
+                        <span class="skill-chip">GitHub Actions</span>
+                        <span class="skill-chip">Git</span>
+                        <span class="skill-chip">GitHub</span>
+                      </div>
+                    </div>
+                    <div class="skill-group">
+                      <h3 class="skill-group-title">Containers</h3>
+                      <div class="skill-group-chips">
+                        <span class="skill-chip">Docker</span>
+                        <span class="skill-chip">Docker Compose</span>
+                        <span class="skill-chip">Kubernetes</span>
+                        <span class="skill-chip">Minikube</span>
+                      </div>
+                    </div>
+                    <div class="skill-group">
+                      <h3 class="skill-group-title">Cloud/IaC</h3>
+                      <div class="skill-group-chips">
+                        <span class="skill-chip">AWS EC2</span>
+                        <span class="skill-chip">Terraform</span>
+                      </div>
+                    </div>
+                    <div class="skill-group">
+                      <h3 class="skill-group-title">Monitoring</h3>
+                      <div class="skill-group-chips">
+                        <span class="skill-chip">Prometheus</span>
+                        <span class="skill-chip">Grafana</span>
+                      </div>
+                    </div>
+                    <div class="skill-group">
+                      <h3 class="skill-group-title">OS and Networking</h3>
+                      <div class="skill-group-chips">
+                        <span class="skill-chip">Linux</span>
+                        <span class="skill-chip">TCP/IP</span>
+                        <span class="skill-chip">DNS</span>
+                        <span class="skill-chip">HTTP/HTTPS</span>
+                      </div>
+                    </div>
+                    <div class="skill-group">
+                      <h3 class="skill-group-title">Languages</h3>
+                      <div class="skill-group-chips">
+                        <span class="skill-chip">Python</span>
+                        <span class="skill-chip">Java</span>
+                        <span class="skill-chip">C++</span>
+                        <span class="skill-chip">JavaScript</span>
+                      </div>
+                    </div>
+                    <div class="skill-group">
+                      <h3 class="skill-group-title">Web and DB</h3>
+                      <div class="skill-group-chips">
+                        <span class="skill-chip">HTML</span>
+                        <span class="skill-chip">CSS</span>
+                        <span class="skill-chip">Flask</span>
+                        <span class="skill-chip">MySQL</span>
+                      </div>
+                    </div>
+                    <div class="skill-group">
+                      <h3 class="skill-group-title">Tools</h3>
+                      <div class="skill-group-chips">
+                        <span class="skill-chip">Pandas</span>
+                        <span class="skill-chip">NumPy</span>
+                        <span class="skill-chip">Scikit-learn</span>
+                        <span class="skill-chip">OpenCV</span>
+                        <span class="skill-chip">Pytest</span>
+                        <span class="skill-chip">Figma</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="door door-left" aria-hidden="true">
+            <div class="door-front">
+              <canvas class="door-canvas"></canvas>
+              <span class="door-lock-bar"></span>
+            </div>
+            <div class="door-inner"></div>
+          </div>
+
+          <div class="door door-right" aria-hidden="true">
+            <div class="door-front">
+              <canvas class="door-canvas"></canvas>
+              <span class="door-lock-bar"></span>
+            </div>
+            <div class="door-inner"></div>
+          </div>
+
+          <button
+            type="button"
+            class="container-trigger"
+            aria-label="Open Skills Container"
+          ></button>
+        </div>
+      </article>
+
+      <!-- 04 / ABOUT -->
+      <article class="container-slot" data-id="about" style="--accent: #94a3b8; --kicker-bg: #24292f; z-index: 14;">
+        <div class="container-box">
+          <span class="rig-pin pin-fl" aria-hidden="true"></span>
+          <span class="rig-pin pin-fr" aria-hidden="true"></span>
+          <span class="rig-pin pin-bl" aria-hidden="true"></span>
+          <span class="rig-pin pin-br" aria-hidden="true"></span>
+
+          <div class="face face-back" aria-hidden="true"></div>
+          <div class="face face-left" aria-hidden="true"></div>
+          <div class="face face-right" aria-hidden="true"></div>
+          <div class="face face-top" aria-hidden="true"></div>
+          <div class="face face-bottom" aria-hidden="true"></div>
+
+          <div class="interior-cavity" inert>
+            <div class="interior-wall-left" aria-hidden="true"></div>
+            <div class="interior-wall-right" aria-hidden="true"></div>
+            <div class="interior-wall-top" aria-hidden="true"></div>
+            <div class="interior-wall-bottom" aria-hidden="true"></div>
+            <div class="interior-wall-back">
+              <div class="section-content section-content-wide">
+                <div class="chamber-head chamber-head-split">
+                  <div class="chamber-title-group">
+                    <span class="section-kicker kicker-github">02 / ABOUT</span>
+                    <h2 class="section-heading" tabindex="-1">
+                      A little <em class="heading-accent accent-about">about</em> me.
+                    </h2>
+                  </div>
+                  <div class="about-tabs" role="tablist" aria-label="About details">
+                    <button type="button" class="about-tab-btn is-active" role="tab" aria-selected="true" data-about-tab="summary">Summary</button>
+                    <button type="button" class="about-tab-btn" role="tab" aria-selected="false" data-about-tab="education">Education</button>
+                    <button type="button" class="about-tab-btn" role="tab" aria-selected="false" data-about-tab="internships">Internships</button>
+                    <button type="button" class="about-tab-btn" role="tab" aria-selected="false" data-about-tab="courses">Courses</button>
+                  </div>
+                </div>
+                <div class="chamber-scroll">
+                  <div id="about-tab-body" class="about-tab-body" role="tabpanel">
+                    <p class="section-body">
+                      Final-year CSE student seeking an entry-level DevOps or Cloud Engineer role.
+                      Experience with Jenkins, GitHub Actions, Docker, Kubernetes, Terraform,
+                      Prometheus and Grafana.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="door door-left" aria-hidden="true">
+            <div class="door-front">
+              <canvas class="door-canvas"></canvas>
+              <span class="door-lock-bar"></span>
+            </div>
+            <div class="door-inner"></div>
+          </div>
+
+          <div class="door door-right" aria-hidden="true">
+            <div class="door-front">
+              <canvas class="door-canvas"></canvas>
+              <span class="door-lock-bar"></span>
+            </div>
+            <div class="door-inner"></div>
+          </div>
+
+          <button
+            type="button"
+            class="container-trigger"
+            aria-label="Open About Container"
+          ></button>
+        </div>
+      </article>
+
+      <!-- 05 / CONTACT -->
+      <article class="container-slot" data-id="contact" style="--accent: #326ce5; z-index: 14;">
+        <div class="container-box">
+          <span class="rig-pin pin-fl" aria-hidden="true"></span>
+          <span class="rig-pin pin-fr" aria-hidden="true"></span>
+          <span class="rig-pin pin-bl" aria-hidden="true"></span>
+          <span class="rig-pin pin-br" aria-hidden="true"></span>
+
+          <div class="face face-back" aria-hidden="true"></div>
+          <div class="face face-left" aria-hidden="true"></div>
+          <div class="face face-right" aria-hidden="true"></div>
+          <div class="face face-top" aria-hidden="true"></div>
+          <div class="face face-bottom" aria-hidden="true"></div>
+
+          <div class="interior-cavity" inert>
+            <div class="interior-wall-left" aria-hidden="true"></div>
+            <div class="interior-wall-right" aria-hidden="true"></div>
+            <div class="interior-wall-top" aria-hidden="true"></div>
+            <div class="interior-wall-bottom" aria-hidden="true"></div>
+            <div class="interior-wall-back">
+              <div class="section-content section-content-wide">
+                <div class="chamber-head">
+                  <span class="section-kicker">05 / CONTACT</span>
+                  <h2 class="section-heading" tabindex="-1">
+                    Let's <em class="heading-accent">connect</em>.
+                  </h2>
+                </div>
+                <div class="chamber-scroll">
+                  <div class="contact-rows" aria-label="Contact channels">
+                    <a href="mailto:sudarshanachand007@gmail.com" class="contact-row-link" data-contact-kind="email">
+                      <span class="contact-row-label">Email</span>
+                      <span class="contact-row-value">sudarshanachand007@gmail.com</span>
+                      <span class="contact-row-arrow" aria-hidden="true">↗</span>
+                    </a>
+                    <a href="tel:+917598411449" class="contact-row-link" data-contact-kind="phone">
+                      <span class="contact-row-label">Phone</span>
+                      <span class="contact-row-value">+91 7598411449</span>
+                      <span class="contact-row-arrow" aria-hidden="true">↗</span>
+                    </a>
+                    <a
+                      href="https://www.linkedin.com/in/sudarshna-chand-m-s-8a8917291"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="contact-row-link"
+                      data-contact-kind="linkedin"
+                    >
+                      <span class="contact-row-label">LinkedIn</span>
+                      <span class="contact-row-value">linkedin.com/in/sudarshna-chand-m-s-8a8917291</span>
+                      <span class="contact-row-arrow" aria-hidden="true">↗</span>
+                    </a>
+                    <a
+                      href="https://github.com/SUDARSHNACHAND"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="contact-row-link"
+                      data-contact-kind="github"
+                    >
+                      <span class="contact-row-label">GitHub</span>
+                      <span class="contact-row-value">github.com/SUDARSHNACHAND</span>
+                      <span class="contact-row-arrow" aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="door door-left" aria-hidden="true">
+            <div class="door-front">
+              <canvas class="door-canvas"></canvas>
+              <span class="door-lock-bar"></span>
+            </div>
+            <div class="door-inner"></div>
+          </div>
+
+          <div class="door door-right" aria-hidden="true">
+            <div class="door-front">
+              <canvas class="door-canvas"></canvas>
+              <span class="door-lock-bar"></span>
+            </div>
+            <div class="door-inner"></div>
+          </div>
+
+          <button
+            type="button"
+            class="container-trigger"
+            aria-label="Open Contact Container"
+          ></button>
+        </div>
+      </article>
+    </div>
+
+    <button id="pick-pill" class="pick-pill" type="button" disabled>
+      PICK A CONTAINER ↓
+    </button>
+  </main>
+
+  <script src="site-sync.js"></script>
+  <script src="depot.js"></script>
+</body>
+</html>

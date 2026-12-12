@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sudhan@linux-workstation: ~/HOME</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="paper-plane-notify.css" />
+</head>
+<body>
+  <div id="os-shell" class="os-shell">
+    <!-- GNOME-style Top System Bar -->
+    <header class="top-bar" role="banner">
+      <div class="top-bar-left">
+        <button
+          id="activities-btn"
+          class="top-bar-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="activities-overlay"
+        >
+          Activities
+        </button>
+
+        <button
+          id="app-terminal-btn"
+          class="top-bar-btn top-bar-app is-active"
+          type="button"
+          title="Focus or Restore Terminal"
+        >
+          <span class="app-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none">
+              <rect x="1.5" y="2.25" width="13" height="11.5" rx="2" stroke="currentColor" stroke-width="1.4" />
+              <path d="M4.5 6L7 8L4.5 10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M8.5 10.25H11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span>Terminal</span>
+        </button>
+      </div>
+
+      <div class="top-bar-center">
+        <button
+          id="clock-btn"
+          class="top-bar-btn top-bar-clock"
+          type="button"
+          aria-expanded="false"
+          aria-controls="calendar-popover"
+          title="Live System Date &amp; Time"
+        >
+          <time id="live-datetime">Sat Dec 12, 8:06:00 AM</time>
+        </button>
+      </div>
+
+      <div class="top-bar-right">
+        <div class="system-indicators" aria-label="System status">
+          <span class="tray-icon" title="Network: Connected" aria-hidden="true">
+            <svg viewBox="0 0 18 18" width="15" height="15" fill="none">
+              <path d="M2.5 6.8C6.1 3.7 11.9 3.7 15.5 6.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M5 9.6C7.3 7.6 10.7 7.6 13 9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M7.5 12.3C8.4 11.5 9.6 11.5 10.5 12.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              <circle cx="9" cy="14.4" r="1.1" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="tray-icon" title="Session Security: Locked" aria-hidden="true">
+            <svg viewBox="0 0 18 18" width="14" height="14" fill="none">
+              <rect x="4.2" y="8" width="9.6" height="7" rx="1.6" stroke="currentColor" stroke-width="1.4" />
+              <path d="M6.4 8V5.9C6.4 4.46 7.56 3.3 9 3.3C10.44 3.3 11.6 4.46 11.6 5.9V8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="tray-icon" title="Audio: Output Active" aria-hidden="true">
+            <svg viewBox="0 0 18 18" width="14" height="14" fill="none">
+              <path d="M3.5 7.2H6.3L9.8 4.2V13.8L6.3 10.8H3.5V7.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+              <path d="M12.3 6.7C13.3 7.9 13.3 10.1 12.3 11.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              <path d="M14.3 4.9C16 7.1 16 10.9 14.3 13.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            </svg>
+          </span>
+        </div>
+
+        <button
+          id="power-btn"
+          class="top-bar-btn power-btn"
+          type="button"
+          aria-label="Power Off / Exit"
+          title="Power Off / Exit"
+        >
+          <svg viewBox="0 0 18 18" width="15" height="15" fill="none" aria-hidden="true">
+            <path d="M9 2.5V8.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            <path d="M5.2 4.6C3.5 5.9 2.7 8.1 3.2 10.3C3.8 13 6.2 15 9 15C11.8 15 14.2 13 14.8 10.3C15.3 8.1 14.5 5.9 12.8 4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Calendar / System Clock Popover -->
+    <section
+      id="calendar-popover"
+      class="calendar-popover"
+      role="dialog"
+      aria-label="System date and time"
+      hidden
+    >
+      <div class="calendar-header">
+        <div id="popover-day" class="calendar-day">Saturday</div>
+        <div id="popover-full-date" class="calendar-full-date">December 12, 2026</div>
+        <div id="popover-live-time" class="calendar-live-time">08:06:00 AM</div>
+      </div>
+      <div class="calendar-grid-wrap">
+        <div id="calendar-month-label" class="calendar-month-label">December 2026</div>
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+        </div>
+        <div id="calendar-days" class="calendar-days"></div>
+      </div>
+    </section>
+
+    <!-- Desktop Surface + Terminal Window -->
+    <main id="desktop" class="desktop">
+      <!-- Desktop fallback shortcut when terminal is minimized/closed -->
+      <div class="desktop-shortcuts" aria-label="Desktop applications">
+        <button id="desktop-terminal-launch" class="desktop-shortcut" type="button">
+          <span class="desktop-shortcut-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="42" height="42" fill="none">
+              <rect x="4" y="8" width="40" height="32" rx="6" fill="#1f2430" stroke="#4585d6" stroke-width="2" />
+              <path d="M13 19L20 24L13 29" stroke="#7ee787" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M23 29.5H33" stroke="#e5c07b" stroke-width="2.6" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="desktop-shortcut-label">Terminal</span>
+        </button>
+      </div>
+
+      <!-- Maximized Linux Terminal Window -->
+      <section
+        id="terminal-window"
+        class="terminal-window is-maximized"
+        role="application"
+        aria-label="Linux Terminal"
+      >
+        <div class="window-titlebar">
+          <div class="window-titlebar-spacer" aria-hidden="true"></div>
+          <div class="window-title">sudhan@linux-workstation: ~/HOME</div>
+          <div class="window-controls">
+            <button
+              id="win-minimize"
+              class="win-ctrl-btn"
+              type="button"
+              aria-label="Minimize window"
+              title="Minimize"
+            >
+              <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+                <path d="M2.5 6.5H9.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button
+              id="win-maximize"
+              class="win-ctrl-btn"
+              type="button"
+              aria-label="Restore or maximize window"
+              title="Toggle Maximize"
+            >
+              <svg viewBox="0 0 12 12" width="10" height="10" fill="none" aria-hidden="true">
+                <rect x="2.4" y="2.4" width="7.2" height="7.2" rx="0.8" stroke="currentColor" stroke-width="1.3" />
+              </svg>
+            </button>
+            <button
+              id="win-close"
+              class="win-ctrl-btn win-ctrl-close"
+              type="button"
+              aria-label="Close window"
+              title="Close Terminal"
+            >
+              <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+                <path d="M3 3L9 9M9 3L3 9" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="terminal-body" class="terminal-body" tabindex="0">
+          <!-- Output history container -->
+          <div id="terminal-history" class="terminal-history"></div>
+
+          <!-- Active interactive prompt line -->
+          <div id="active-prompt-block" class="prompt-block">
+            <div id="active-prompt-header" class="prompt-top-row">
+              <div class="prompt-powerline">
+                <span id="prompt-user" class="pl-user">sudhan@linux-workstation:</span><span id="prompt-dir" class="pl-seg pl-dir">~/HOME</span><span class="pl-arrow pl-arrow-dir-git" aria-hidden="true"><svg viewBox="0 0 10 22" preserveAspectRatio="none"><polygon points="0,0 10,11 0,22" fill="currentColor" /></svg></span><span class="pl-seg pl-branch"><svg class="git-branch-icon" viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true"><circle cx="5" cy="4" r="1.6" stroke="currentColor" stroke-width="1.4"/><circle cx="5" cy="12" r="1.6" stroke="currentColor" stroke-width="1.4"/><circle cx="11" cy="6.5" r="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M5 5.6V10.4M5 10.4C5 8.5 11 9.5 11 8.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span id="prompt-branch">main</span></span><span class="pl-arrow pl-arrow-git-end" aria-hidden="true"><svg viewBox="0 0 10 22" preserveAspectRatio="none"><polygon points="0,0 10,11 0,22" fill="currentColor" /></svg></span>
+              </div>
+
+              <div id="right-status-pill" class="right-status-pill" aria-hidden="true">
+                <span class="rpill-left-cap">
+                  <svg viewBox="0 0 10 22" preserveAspectRatio="none"><polygon points="10,0 0,11 10,22" fill="currentColor" /></svg>
+                </span>
+                <span class="rpill-content">
+                  <svg class="rpill-clock" viewBox="0 0 16 16" width="12" height="12" fill="none">
+                    <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.3" />
+                    <path d="M8 5V8.3L10.3 9.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                  </svg>
+                  <svg class="rpill-code" viewBox="0 0 16 16" width="12" height="12" fill="none">
+                    <path d="M5.5 5L2.5 8L5.5 11M10.5 5L13.5 8L10.5 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span id="rpill-status-icon" class="rpill-check">✓</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="prompt-input-row">
+              <span id="prompt-prefix" class="prompt-dollar">$</span>
+              <div class="input-display-wrap"><span id="typed-before" class="typed-text"></span><span id="block-cursor" class="block-cursor" aria-hidden="true">&nbsp;</span><span id="typed-after" class="typed-text"></span></div>
+              <input
+                id="terminal-input"
+                class="terminal-hidden-input"
+                type="text"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-label="Terminal command input"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- GNOME Activities Overview Overlay -->
+    <div id="activities-overlay" class="activities-overlay" hidden>
+      <div class="activities-inner">
+        <div class="activities-search-pill">Linux Workstation Overview</div>
+        <button id="activities-card" class="activities-window-card" type="button">
+          <div class="activities-card-bar">sudhan@linux-workstation: ~/HOME</div>
+          <div class="activities-card-preview">
+            <span class="pl-user-mini">sudhan@linux-workstation:</span>
+            <span class="pl-dir-mini">~/HOME</span>
+            <span class="pl-branch-mini">main</span>
+            <div class="activities-card-prompt">$ _</div>
+          </div>
+        </button>
+        <p class="activities-hint">Click the window to resume Terminal</p>
+      </div>
+    </div>
+
+    <!-- Power Off / Exit Confirmation Notification Modal -->
+    <div
+      id="exit-modal-backdrop"
+      class="exit-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="exit-modal-title"
+      aria-describedby="exit-modal-desc"
+      hidden
+    >
+      <div class="exit-notification-card">
+        <div class="exit-card-header">
+          <span class="exit-power-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+              <path d="M12 3.5V11.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <path d="M6.8 6.4C4.7 8.1 3.7 10.8 4.4 13.7C5.1 17.2 8.2 19.8 12 19.8C15.8 19.8 18.9 17.2 19.6 13.7C20.3 10.8 19.3 8.1 17.2 6.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <div>
+            <h2 id="exit-modal-title" class="exit-modal-title">Exit System Notification</h2>
+            <p class="exit-modal-subtitle">sudhan@linux-workstation</p>
+          </div>
+        </div>
+        <p id="exit-modal-desc" class="exit-modal-desc">
+          Are you sure you want to exit and power off this session?
+        </p>
+        <div class="exit-modal-actions">
+          <button id="exit-no-btn" class="exit-btn exit-btn-no" type="button">No</button>
+          <button id="exit-yes-btn" class="exit-btn exit-btn-yes" type="button">Yes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Linux System Powered-Off Screen -->
+  <div id="poweroff-screen" class="poweroff-screen" hidden>
+    <div class="poweroff-log" aria-live="polite">
+      <div class="boot-line"><span class="ok-tag">[  OK  ]</span> Stopped user session for sudhan@linux-workstation.</div>
+      <div class="boot-line"><span class="ok-tag">[  OK  ]</span> Closed Terminal interface.</div>
+      <div class="boot-line"><span class="ok-tag">[  OK  ]</span> Reached target System Power-Off.</div>
+      <div class="boot-line halt-line">System halted. Session exited safely.</div>
+    </div>
+    <button id="power-on-btn" class="power-on-btn" type="button">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+        <path d="M12 3.5V11.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        <path d="M6.8 6.4C4.7 8.1 3.7 10.8 4.4 13.7C5.1 17.2 8.2 19.8 12 19.8C15.8 19.8 18.9 17.2 19.6 13.7C20.3 10.8 19.3 8.1 17.2 6.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <span>Power On Workstation</span>
+    </button>
+  </div>
+
+  <div id="page-transition-curtain" class="page-transition-curtain" aria-hidden="true"></div>
+
+  <script src="site-sync.js"></script>
+  <script src="notification-config.js"></script>
+  <script src="paper-plane-notify.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
