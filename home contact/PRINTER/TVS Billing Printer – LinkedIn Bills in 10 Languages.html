@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TVS Billing Printer – LinkedIn Bills in 10 Languages</title>
+<meta name="claude:search" content="Interactive 3D thermal receipt printer in the style of a TVS RP 3160 POS billing printer. Press the power button, then pick one of ten language keys (Tamil, English, Telugu, Malayalam, German, Japanese, Korean, Chinese, Arabic, French) to print a bill with LinkedIn details and a scannable QR code.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&family=Noto+Sans+Tamil:wght@400;700&family=Noto+Sans+Telugu:wght@400;700&family=Noto+Sans+Malayalam:wght@400;700&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;700&family=Noto+Sans+SC:wght@400;700&family=Noto+Sans+Arabic:wght@400;700&display=swap">
+<style>
+:root{--bg:#e8ecf5;--fg:#141a2e;--mut:#5d6785;--glow:rgba(124,92,255,.18);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0e1f;--fg:#eef0fb;--mut:#8f9ac0;--glow:rgba(124,92,255,.3);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a0e1f;--fg:#eef0fb;--mut:#8f9ac0;--glow:rgba(124,92,255,.3);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}html,body{margin:0}
+body{min-height:100svh;display:grid;place-items:center;overflow-x:hidden;color:var(--fg);background:radial-gradient(620px 420px at 50% 35%,var(--glow),transparent 70%),var(--bg);font:14px/1.4 "Noto Sans","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Malayalam","Noto Sans Arabic","Noto Sans JP",system-ui,sans-serif}
+:lang(ja){font-family:"Noto Sans JP",sans-serif}:lang(ko){font-family:"Noto Sans KR",sans-serif}:lang(zh){font-family:"Noto Sans SC",sans-serif}
+.stage{width:460px}
+.scene{position:relative;height:690px;perspective:1200px}
+.rig{position:absolute;left:40px;bottom:40px;width:380px;height:150px;transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(-22deg)}
+.f{position:absolute;backface-visibility:hidden}
+.fr{inset:0;transform:translateZ(130px);background:linear-gradient(#303644,#15181f);border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;box-shadow:inset 0 2px 0 #ffffff22}
+.bk{inset:0;transform:translateZ(-130px) rotateY(180deg);background:#101319}
+.sd{width:260px;height:150px;left:60px;top:0;background:linear-gradient(90deg,#1d2028,#11141a)}
+.sr{transform:rotateY(90deg) translateZ(190px)}.sl{transform:rotateY(-90deg) translateZ(190px)}
+.tp{width:380px;height:260px;left:0;top:-55px;transform:rotateX(90deg) translateZ(75px);background:linear-gradient(160deg,#404758,#252a35)}
+.slot{position:absolute;left:75px;top:66px;width:230px;height:9px;background:#040507;border-radius:3px;box-shadow:inset 0 2px 3px #000}
+.brand b{display:block;font:italic 800 36px/1 Arial,sans-serif;color:#fff;letter-spacing:-1px}
+.brand small{font:700 10px/1 monospace;letter-spacing:.2em;color:#aab2cc}
+.ind{display:flex;flex-direction:column;align-items:center;gap:7px}
+#led{width:13px;height:13px;border-radius:50%;display:block;transition:.25s}
+.off{background:#6b1d22}.ready{background:#22c55e;box-shadow:0 0 12px 3px #22c55e99}
+.busy{background:#f59e0b;box-shadow:0 0 12px 3px #f59e0b99;animation:bl .3s infinite alternate}
+@keyframes bl{to{opacity:.2}}
+#st{font:700 10px/1 monospace;letter-spacing:.14em;color:#9aa3bd}
+#pw{width:56px;height:56px;border-radius:50%;border:3px solid #555c72;background:radial-gradient(circle at 35% 30%,#4b5266,#232734);color:#8b93ad;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 0 #0c0e13,0 6px 10px #0008;transition:.15s}
+#pw:active{transform:translateY(3px);box-shadow:0 1px 0 #0c0e13}
+#pw svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+body.on #pw{color:#4ade80;border-color:#2f7a4d}body.on #pw svg{filter:drop-shadow(0 0 5px #4ade80)}
+.paper{position:absolute;left:75px;bottom:150px;width:230px;transform-origin:bottom;transform:translateZ(-60px) rotateX(-5deg);transition:transform .45s,opacity .45s}
+.paper.tear{transform:translateZ(-60px) rotateX(-5deg) translateY(-80px) rotate(7deg);opacity:0}
+.clip{overflow:hidden;height:0;box-shadow:0 0 18px #0006}
+.rc{width:230px;padding:14px 14px 26px;background:#fff;color:#111;font-size:12px;line-height:1.5;text-align:center;transform:translateY(100%)}
+.rc.go{transform:none;transition:transform 3.2s steps(26)}
+.rc .t{font-size:10.5px;letter-spacing:.12em;color:#555}.rc .nm{font-size:16px;font-weight:700;margin-top:2px}
+.rc .hr{border-top:1px dashed #888;margin:7px 0}
+.rc .r{text-align:start;margin:2px 0;overflow-wrap:anywhere}.rc .r b{font-weight:700}
+.rc .qr{width:104px;height:104px;margin:6px auto 2px;shape-rendering:crispEdges}.rc .qr svg{width:100%;height:100%;display:block}
+.rc .sc{font-weight:700;font-size:11.5px}.rc .hd{font-size:10px;color:#666}
+.rc .bar{height:22px;margin:8px 0 4px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 4px,#111 4px 5px,#fff 5px 8px,#111 8px 11px,#fff 11px 12px)}
+.tray{width:432px;margin:36px auto 0;display:grid;grid-template-columns:repeat(5,1fr);gap:9px;max-height:0;overflow:hidden;opacity:0;transform-origin:top;transform:perspective(600px) rotateX(-55deg);transition:.6s cubic-bezier(.2,.8,.2,1)}
+body.on .tray{max-height:150px;opacity:1;transform:none;padding:6px 0 12px}
+.k{height:52px;border:0;border-radius:10px;background:linear-gradient(#4b5269,#2b3142);color:#fff;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 5px 0 #141824,0 8px 12px #0006;opacity:0;transform:translateY(-26px)}
+body.on .k{opacity:1;transform:none;transition:transform .5s var(--d) cubic-bezier(.3,1.5,.5,1),opacity .4s var(--d)}
+body.on .k:active{transition-delay:0s;transition-duration:.08s;transform:translateY(4px);box-shadow:0 1px 0 #141824}
+.hint{text-align:center;color:var(--mut);margin:4px 0 0}
+.paper.pull{animation:pull .75s cubic-bezier(.3,.7,.3,1) forwards}.paper.pull .clip{box-shadow:none}.paper.gone{opacity:0;transition:opacity .2s}
+@keyframes pull{0%{transform:translateZ(-60px) rotateX(-5deg) translateY(0) rotate(0)}35%{transform:translateZ(-60px) rotateX(-5deg) translateY(-4px) rotate(-1.5deg)}48%{transform:translateZ(-60px) rotateX(-5deg) translateY(2px) rotate(1deg)}100%{transform:translateZ(-30px) rotateX(-8deg) translateY(-30px) rotate(5deg)}}
+.rc.torn{clip-path:var(--zz)}.rc.fin{transform:none}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(5,8,20,.78);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;pointer-events:none;transition:opacity .4s;overflow:hidden}
+.ov.show{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:50%;top:50%;width:230px;margin-left:-115px;filter:drop-shadow(0 22px 40px rgba(0,0,0,.55))}
+.x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 16px);right:16px;width:48px;height:48px;border-radius:50%;border:1px solid #ffffff44;background:#ffffff1f;color:#fff;cursor:pointer;display:grid;place-items:center;opacity:0;transition:opacity .3s,background .15s}
+.x:hover{background:#ffffff40}.ov.show .x{opacity:1;transition-delay:.8s}
+.x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+</style></head><body>
+<div class="stage" id="stage">
+<div class="scene"><div class="rig" id="rig">
+ <div class="f bk"></div><div class="f sd sl"></div><div class="f sd sr"></div>
+ <div class="f tp"><div class="slot"></div></div>
+ <div class="paper" id="paper"><div class="clip" id="clip"><div class="rc" id="rc"></div></div></div>
+ <div class="f fr">
+  <div class="brand"><b>TVS</b><small>RP 3160 GOLD</small></div>
+  <div class="ind"><i id="led" class="off"></i><span id="st">OFF</span></div>
+  <button id="pw" aria-label="Power on or off" title="Power"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>
+ </div>
+</div></div>
+<div class="tray" id="tray"></div>
+<p class="hint" id="hint">Press the power button to switch on</p>
+</div>
+<div class="ov" id="ov"><button class="x" id="x" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="sheet" id="sheet"><div class="rc fin" id="rc2"></div></div></div>
+<script>
+const QR=`<svg viewBox="0 0 37 37" class="segno"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#000" d="M2 2.5h7m4 0h3m1 0h1m2 0h2m1 0h3m2 0h7m-33 1h1m5 0h1m3 0h6m1 0h1m3 0h1m1 0h1m2 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m6 0h1m1 0h3m1 0h2m2 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m2 0h5m3 0h1m5 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h2m1 0h2m5 0h2m1 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h2m1 0h1m1 0h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-24 1h2m3 0h5m2 0h1m1 0h2m-25 1h1m2 0h1m1 0h2m1 0h7m4 0h1m1 0h1m2 0h2m1 0h1m-28 1h1m1 0h1m1 0h1m3 0h3m2 0h1m2 0h2m6 0h4m4 0h1m-32 1h2m1 0h1m1 0h3m3 0h3m1 0h2m1 0h2m1 0h1m1 0h5m1 0h1m1 0h1m-33 1h1m1 0h1m4 0h5m1 0h1m2 0h1m1 0h1m2 0h4m3 0h2m1 0h1m-32 1h1m2 0h1m1 0h2m1 0h1m2 0h2m1 0h6m1 0h1m1 0h4m2 0h1m2 0h1m-33 1h1m4 0h1m3 0h2m1 0h1m1 0h2m2 0h2m6 0h1m1 0h2m1 0h2m-31 1h2m2 0h1m3 0h1m1 0h1m2 0h2m4 0h1m1 0h6m2 0h1m-29 1h3m2 0h1m1 0h1m3 0h1m1 0h4m1 0h1m1 0h2m1 0h1m1 0h1m2 0h1m-30 1h1m3 0h2m1 0h3m1 0h1m1 0h1m1 0h1m2 0h3m1 0h1m1 0h1m1 0h1m2 0h1m-30 1h4m1 0h1m1 0h1m1 0h1m1 0h2m6 0h1m1 0h1m3 0h1m1 0h1m-30 1h1m1 0h1m1 0h4m1 0h4m1 0h1m1 0h3m2 0h2m7 0h3m-32 1h1m1 0h3m2 0h1m1 0h2m1 0h2m2 0h1m3 0h1m2 0h1m2 0h1m3 0h1m-32 1h1m1 0h1m1 0h1m1 0h5m2 0h1m1 0h2m1 0h8m-25 1h2m5 0h3m3 0h2m2 0h1m5 0h4m1 0h4m-33 1h5m1 0h1m4 0h2m1 0h1m4 0h1m1 0h1m2 0h1m1 0h2m2 0h1m1 0h1m-32 1h4m3 0h4m2 0h2m2 0h7m2 0h1m1 0h1m2 0h1m-33 1h1m5 0h1m3 0h3m3 0h3m1 0h2m1 0h6m-21 1h1m1 0h2m1 0h2m4 0h2m1 0h1m1 0h1m3 0h2m2 0h1m-33 1h7m2 0h1m1 0h2m1 0h1m2 0h2m5 0h1m1 0h1m1 0h4m-32 1h1m5 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h6m1 0h1m3 0h1m2 0h1m-32 1h1m1 0h3m1 0h1m2 0h1m2 0h1m2 0h1m1 0h5m2 0h6m2 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h2m2 0h4m1 0h1m1 0h3m-31 1h1m1 0h3m1 0h1m4 0h4m2 0h1m2 0h1m2 0h3m2 0h1m3 0h1m-33 1h1m5 0h1m3 0h2m2 0h5m2 0h1m1 0h2m-25 1h7m1 0h3m3 0h1m1 0h1m2 0h1m1 0h1m2 0h2m2 0h2m1 0h1"/></svg>`,SK="Docker, Kubernetes, AWS, Terraform, Ansible, GitHub Actions",EM="sudarshanachand007@gmail.com";
+const L=[
+{c:'ta',n:'தமிழ்',L:'ta-IN',nm:'சுதர்ஷ்னா சந்த் மூ சோ',bill:'பில்',role:'பதவி',rv:'டெவ்ஆப்ஸ் பொறியாளர்',sk:'திறன்கள்',pl:'இருப்பிடம்',pv:'காரைக்குடி, தமிழ்நாடு, இந்தியா',em:'மின்னஞ்சல்',st:'நிலை',sv:'வேலை வாய்ப்புக்குத் தயார்',sc:'LinkedIn-இல் இணைய ஸ்கேன் செய்யுங்கள்',th:'நன்றி! மீண்டும் வருக'},
+{c:'en',n:'English',L:'en-IN',nm:'SUDARSHNA CHAND M S',bill:'BILL',role:'Role',rv:'DevOps Engineer',sk:'Skills',pl:'Location',pv:'Karaikkudi, Tamil Nadu, India',em:'Email',st:'Status',sv:'Open to Work',sc:'Scan to connect on LinkedIn',th:'Thank you! Visit again'},
+{c:'te',n:'తెలుగు',L:'te-IN',nm:'సుదర్శన చంద్ ఎం ఎస్',bill:'బిల్లు',role:'హోదా',rv:'డెవ్\u200cఆప్స్ ఇంజనీర్',sk:'నైపుణ్యాలు',pl:'ప్రాంతం',pv:'కారైకుడి, తమిళనాడు, భారతదేశం',em:'ఈమెయిల్',st:'స్థితి',sv:'ఉద్యోగ అవకాశాలకు సిద్ధం',sc:'LinkedInలో కనెక్ట్ కావడానికి స్కాన్ చేయండి',th:'ధన్యవాదాలు! మళ్లీ రండి'},
+{c:'ml',n:'മലയാളം',L:'ml-IN',nm:'സുദർശന ചന്ദ് എം എസ്',bill:'ബിൽ',role:'തസ്തിക',rv:'ഡെവ്\u200cഓപ്\u200cസ് എഞ്ചിനീയർ',sk:'കഴിവുകൾ',pl:'സ്ഥലം',pv:'കാരൈക്കുടി, തമിഴ്നാട്, ഇന്ത്യ',em:'ഇമെയിൽ',st:'നില',sv:'ജോലി അവസരങ്ങൾക്ക് തയ്യാർ',sc:'LinkedIn-ൽ കണക്റ്റ് ചെയ്യാൻ സ്കാൻ ചെയ്യുക',th:'നന്ദി! വീണ്ടും വരിക'},
+{c:'de',n:'Deutsch',L:'de-DE',nm:'Sudarshna Chand M. S.',bill:'RECHNUNG',role:'Position',rv:'DevOps-Ingenieur',sk:'Fähigkeiten',pl:'Standort',pv:'Karaikkudi, Tamil Nadu, Indien',em:'E-Mail',st:'Status',sv:'Offen für Jobangebote',sc:'Scannen und auf LinkedIn vernetzen',th:'Vielen Dank! Bis bald'},
+{c:'ja',n:'日本語',L:'ja-JP',nm:'スダルシュナ・チャンド・M・S',bill:'領収書',role:'職種',rv:'DevOpsエンジニア',sk:'スキル',pl:'所在地',pv:'インド、タミル・ナードゥ州カライクディ',em:'メール',st:'ステータス',sv:'求職中',sc:'QRコードをスキャンしてLinkedInでつながりましょう',th:'ありがとうございました。またお越しください。'},
+{c:'ko',n:'한국어',L:'ko-KR',nm:'수다르슈나 찬드 M S',bill:'영수증',role:'직무',rv:'DevOps 엔지니어',sk:'보유 기술',pl:'위치',pv:'인도 타밀나두 카라이쿠디',em:'이메일',st:'상태',sv:'구직 중',sc:'QR을 스캔해 LinkedIn에서 연결하세요',th:'감사합니다! 또 오세요'},
+{c:'zh',n:'中文',L:'zh-CN',nm:'苏达什纳·钱德·M·S',bill:'账单',role:'职位',rv:'DevOps 工程师',sk:'技能',pl:'所在地',pv:'印度泰米尔纳德邦卡赖库迪',em:'邮箱',st:'状态',sv:'求职中',sc:'扫码，在 LinkedIn 上与我联系',th:'谢谢惠顾，欢迎再来'},
+{c:'ar',n:'العربية',L:'ar-EG',rtl:1,nm:'سودارشنا تشاند إم إس',bill:'فاتورة',role:'الوظيفة',rv:'مهندس ديف أوبس',sk:'المهارات',pl:'الموقع',pv:'كاريكودي، تاميل نادو، الهند',em:'البريد الإلكتروني',st:'الحالة',sv:'متاح لفرص العمل',sc:'امسح الرمز للتواصل عبر LinkedIn',th:'شكرًا لك! نراك قريبًا'},
+{c:'fr',n:'Français',L:'fr-FR',nm:'Sudarshna Chand M. S.',bill:'FACTURE',role:'Poste',rv:'Ingénieur DevOps',sk:'Compétences',pl:'Localisation',pv:'Karaikkudi, Tamil Nadu, Inde',em:'E-mail',st:'Statut',sv:'Ouvert aux opportunités',sc:'Scannez pour vous connecter sur LinkedIn',th:'Merci ! À bientôt'}];
+const $=s=>document.getElementById(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
+let on=false,busy=false,tk=0;
+$('tray').innerHTML=L.map((d,i)=>`<button class="k" lang="${d.c}" style="--d:${i*45}ms" onclick="pr(${i})">${d.n}</button>`).join('');
+function setSt(s){$('led').className=s;$('st').textContent={off:'OFF',ready:'READY',busy:'PRINTING'}[s]}
+async function clr(){const p=$('paper');if(p.dataset.has){p.classList.add('tear');await wait(470)}
+ $('clip').style.height=0;$('rc').className='rc';$('rc').innerHTML='';p.classList.remove('tear');delete p.dataset.has}
+function tpl(d){const row=(a,b)=>`<div class="r"><b>${a}:</b> ${b}</div>`;
+ return `<div class="t">LINKEDIN · ${d.bill}</div><div class="nm">${d.nm}</div><div class="hr"></div>`+
+ row('#',String(++tk).padStart(4,'0')+' · '+new Date().toLocaleString(d.L,{dateStyle:'medium',timeStyle:'short'}))+
+ `<div class="hr"></div>`+row(d.role,d.rv)+row(d.sk,SK)+row(d.pl,d.pv)+row(d.em,EM)+row(d.st,d.sv)+
+ `<div class="hr"></div><div class="qr">${QR}</div><div class="sc">${d.sc}</div><div class="hd">in/sudarshna-chand-m-s</div><div class="bar"></div><div class="sc">${d.th}</div>`}
+async function pr(i){if(!on||busy)return;busy=true;setSt('busy');await clr();const d=L[i],rc=$('rc');
+ rc.lang=d.c;rc.dir=d.rtl?'rtl':'ltr';rc.innerHTML=tpl(d);$('clip').style.height=rc.offsetHeight+'px';
+ void rc.offsetWidth;rc.classList.add('go');$('paper').dataset.has=1;await wait(3300);await done(d,rc);busy=false;setSt(on?'ready':'off')}
+$('pw').onclick=async()=>{on=!on;document.body.classList.toggle('on',on);setSt(on?'ready':'off');
+ $('hint').textContent=on?'Choose a language to print the bill':'Press the power button to switch on';if(!on){busy=false;await clr()}};
+document.documentElement.style.setProperty('--zz',`polygon(0 0,100% 0,${Array.from({length:21},(_,k)=>{const i=20-k;return `${i*5}% ${i%2?'100%':'calc(100% - 8px)'}`}).join(',')})`);
+let cs=1,ch=0;
+function snd(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),n=a.sampleRate*.28,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)*(i%40<20?1:.4);const s=a.createBufferSource(),f=a.createBiquadFilter();s.buffer=b;f.type='highpass';f.frequency.value=1800;s.connect(f);f.connect(a.destination);s.onended=()=>a.close();s.start()}catch(e){}}
+async function done(d,rc){const p=$('paper'),sh=$('sheet'),c=$('rc2');snd();p.classList.add('pull');await wait(340);rc.classList.add('torn');await wait(420);
+ const r=p.getBoundingClientRect();ch=rc.offsetHeight;cs=Math.min(2.4,(innerWidth-32)/230,(innerHeight-96)/ch);
+ c.lang=d.c;c.dir=d.rtl?'rtl':'ltr';c.innerHTML=rc.innerHTML;c.className='rc fin torn';
+ sh.style.transition='none';sh.style.opacity=1;
+ sh.style.transform=`translate(${r.left+r.width/2-innerWidth/2}px,${r.top+r.height/2-innerHeight/2-ch/2}px) scale(${r.width/230}) rotate(-4deg)`;
+ $('ov').classList.add('show');void sh.offsetWidth;
+ sh.style.transition='transform .95s cubic-bezier(.2,.9,.25,1)';sh.style.transform=`translate(0px,${-ch/2}px) scale(${cs}) rotate(0deg)`;p.classList.add('gone')}
+async function closeOv(){const ov=$('ov'),sh=$('sheet');if(!ov.classList.contains('show'))return;
+ sh.style.transition='transform .45s ease-in,opacity .45s';sh.style.opacity=0;sh.style.transform=`translate(0px,${innerHeight*.35-ch/2}px) scale(${cs*.8}) rotate(6deg)`;ov.classList.remove('show');
+ await wait(480);$('clip').style.height=0;$('rc').className='rc';$('rc').innerHTML='';$('paper').classList.remove('pull','gone');delete $('paper').dataset.has}
+$('x').onclick=closeOv;addEventListener('keydown',e=>{if(e.key==='Escape')closeOv()});
+addEventListener('pointermove',e=>{$('rig').style.transform=`rotateX(${-14-(e.clientY/innerHeight-.5)*8}deg) rotateY(${-22+(e.clientX/innerWidth-.5)*16}deg)`});
+function fit(){$('stage').style.zoom=Math.min(1,(innerWidth-16)/460,(innerHeight-16)/930)}
+addEventListener('resize',fit);fit();
+</script></body></html>

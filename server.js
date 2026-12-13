@@ -39,9 +39,6 @@ const PUBLIC_FILES = new Set([
   "index.html",
   "styles.css",
   "script.js",
-  "depot.html",
-  "depot.css",
-  "depot.js",
   "site-sync.js",
   "site-config.json",
   "notification-config.js",
@@ -54,6 +51,9 @@ const MIME_TYPES = {
   ".css": "text/css; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".svg": "image/svg+xml",
   ".json": "application/json; charset=utf-8",
   ".mp3": "audio/mpeg",
   ".wav": "audio/wav",
@@ -109,7 +109,7 @@ function maskIp(ip) {
 
 function setSecurityHeaders(res, isSensitive = false) {
   res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("X-Frame-Options", isSensitive ? "DENY" : "SAMEORIGIN");
   res.setHeader("Referrer-Policy", "same-origin");
   if (isSensitive) {
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
@@ -801,8 +801,13 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const relPath = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
-  if (relPath.includes("..") || relPath.includes("\\")) {
+  if (pathname !== "/" && !decodedRelPath) {
+    sendText(res, 400, "Bad Request");
+    return;
+  }
+
+  const relPath = pathname === "/" ? "index.html" : decodedRelPath;
+  if (relPath.includes("..") || relPath.includes("\\") || relPath.includes("\0")) {
     sendText(res, 403, "Forbidden");
     return;
   }
@@ -829,6 +834,14 @@ const server = http.createServer(async (req, res) => {
 
   if (/^sounds\/[A-Za-z0-9_-]+\.(mp3|wav|ogg|m4a)$/i.test(relPath)) {
     serveSubdirAsset("sounds");
+    return;
+  }
+
+  if (
+    relPath.startsWith("home contact/") &&
+    /\.(png|jpe?g|svg|html)$/i.test(relPath)
+  ) {
+    serveSubdirAsset("home contact");
     return;
   }
 

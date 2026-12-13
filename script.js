@@ -1,6 +1,8 @@
 (() => {
   "use strict";
 
+  const EXECUTE_TARGET_URL = "https://portfolio-pi-dusky-42.vercel.app/#home";
+
   const PROFILE = {
     name: "SUDARSHNA CHAND M S",
     dob: "04-11-2005",
@@ -78,7 +80,27 @@
   const activitiesOverlay = document.getElementById("activities-overlay");
   const activitiesCard = document.getElementById("activities-card");
   const appTerminalBtn = document.getElementById("app-terminal-btn");
+  const appDesktopBtn = document.getElementById("app-desktop-btn");
   const desktopTerminalLaunch = document.getElementById("desktop-terminal-launch");
+  const desktopLinkedinLaunch = document.getElementById("desktop-linkedin-launch");
+  const desktopFacebookLaunch = document.getElementById("desktop-facebook-launch");
+  const desktopGithubLaunch = document.getElementById("desktop-github-launch");
+  const desktopEmailLaunch = document.getElementById("desktop-email-launch");
+  const desktopInstagramLaunch = document.getElementById("desktop-instagram-launch");
+  const desktopSnapchatLaunch = document.getElementById("desktop-snapchat-launch");
+  const desktopXLaunch = document.getElementById("desktop-x-launch");
+
+  const homeAppModalBackdrop = document.getElementById("home-app-modal-backdrop");
+  const homeAppWindow = document.getElementById("home-app-window");
+  const homeAppModalIcon = document.getElementById("home-app-modal-icon");
+  const homeAppModalTitle = document.getElementById("home-app-modal-title");
+  const homeAppOpenTab = document.getElementById("home-app-open-tab");
+  const homeAppModalClose = document.getElementById("home-app-modal-close");
+  const homeAppModalBody = document.getElementById("home-app-modal-body");
+
+  const emailToast = document.getElementById("email-toast");
+  const emailCopyBtn = document.getElementById("email-copy-btn");
+  const emailToastClose = document.getElementById("email-toast-close");
 
   const powerBtn = document.getElementById("power-btn");
   const exitModalBackdrop = document.getElementById("exit-modal-backdrop");
@@ -251,16 +273,28 @@
   // ===========================
   // Window Controls
   // ===========================
+  const desktopShortcutsEl = document.querySelector(".desktop-shortcuts");
+
   function restoreTerminal() {
     terminalWindow.hidden = false;
+    if (desktopShortcutsEl) desktopShortcutsEl.classList.remove("is-revealing");
     appTerminalBtn.classList.add("is-active");
+    if (appDesktopBtn) appDesktopBtn.classList.remove("is-active");
     focusTerminal();
   }
 
   function minimizeOrCloseTerminal(closed) {
     terminalWindow.hidden = true;
-    if (closed) {
+    if (desktopShortcutsEl) {
+      desktopShortcutsEl.classList.remove("is-revealing");
+      void desktopShortcutsEl.offsetWidth;
+      desktopShortcutsEl.classList.add("is-revealing");
+    }
+    if (closed || appDesktopBtn) {
       appTerminalBtn.classList.remove("is-active");
+    }
+    if (appDesktopBtn) {
+      appDesktopBtn.classList.add("is-active");
     }
   }
 
@@ -275,6 +309,20 @@
     }
   });
 
+  if (appDesktopBtn) {
+    appDesktopBtn.addEventListener("click", () => {
+      toggleCalendarPopover(false);
+      if (!activitiesOverlay.hidden) {
+        toggleActivities(false);
+      }
+      if (!terminalWindow.hidden) {
+        minimizeOrCloseTerminal(false);
+      } else {
+        restoreTerminal();
+      }
+    });
+  }
+
   desktopTerminalLaunch.addEventListener("click", restoreTerminal);
   winMinimizeBtn.addEventListener("click", () => minimizeOrCloseTerminal(false));
   winCloseBtn.addEventListener("click", () => minimizeOrCloseTerminal(true));
@@ -282,6 +330,308 @@
     terminalWindow.classList.toggle("is-maximized");
     focusTerminal();
   });
+
+  // ===========================
+  // Home Desktop Apps & Modals
+  // ===========================
+  const HOME_APPS = {
+    linkedin: {
+      mode: "printer",
+      title: "LinkedIn · TVS Billing Printer (10 Languages)",
+      icon: "home%20contact/PRINTER/Linkedin-logo.svg.png",
+      printerUrl:
+        "home%20contact/PRINTER/TVS%20Billing%20Printer%20%E2%80%93%20LinkedIn%20Bills%20in%2010%20Languages.html",
+    },
+    github: {
+      mode: "image",
+      title: "GitHub · SUDARSHNACHAND",
+      icon: "home%20contact/250px-Octicons-mark-github.svg.png",
+      image: "home%20contact/github%20dashboard.jpeg",
+      alt: "Sudarshna Chand GitHub Dashboard",
+      followUrl: "https://github.com/SUDARSHNACHAND",
+    },
+    instagram: {
+      mode: "image",
+      title: "Instagram · @sudarshan__ms",
+      icon: "home%20contact/250px-Instagram_icon.png",
+      image: "home%20contact/insta%20code.jpeg",
+      alt: "Instagram QR Code for @sudarshan__ms",
+      showLink: "https://www.instagram.com/sudarshan__ms?jplx=MW1vN3BidDYxMjZucQ%3D%3D",
+      followUrl: "https://www.instagram.com/sudarshan__ms?jplx=MW1vN3BidDYxMjZucQ%3D%3D",
+    },
+    snapchat: {
+      mode: "carousel",
+      title: "Snapchat · @sudarshxn_04",
+      icon: "home%20contact/250px-Snapchat-logo-svgrepo-com.svg.png",
+      slides: [
+        {
+          src: "home%20contact/snap%20code.jpeg",
+          alt: "Snapchat Snapcode for @sudarshxn_04",
+        },
+        {
+          src: "home%20contact/snap%20code%20slided%20next%20.jpeg",
+          alt: "Snapchat Bitmoji Card for @sudarshxn_04",
+        },
+      ],
+      followUrl: "https://www.snapchat.com/@sudarshxn_04?share_id=cHeyiZT-G5k&locale=en-IN",
+    },
+  };
+
+  let lastFocusedLauncher = null;
+  let activeCarouselController = null;
+  let emailToastTimer = null;
+
+  function createFollowButton(url, label) {
+    const link = document.createElement("a");
+    link.className = "app-follow-btn";
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.setAttribute("aria-label", label);
+    link.textContent = "Follow";
+    return link;
+  }
+
+  function closeHomeAppModal() {
+    if (!homeAppModalBackdrop || homeAppModalBackdrop.hidden) return;
+    homeAppModalBackdrop.hidden = true;
+    homeAppModalBody.innerHTML = "";
+    activeCarouselController = null;
+    if (lastFocusedLauncher && typeof lastFocusedLauncher.focus === "function") {
+      lastFocusedLauncher.focus();
+    } else {
+      focusTerminal();
+    }
+    lastFocusedLauncher = null;
+  }
+
+  function renderCarouselView(app) {
+    let idx = 0;
+    const total = app.slides.length;
+
+    const carousel = document.createElement("div");
+    carousel.className = "snap-carousel";
+
+    const track = document.createElement("div");
+    track.className = "snap-carousel-track";
+    for (const slide of app.slides) {
+      const pane = document.createElement("div");
+      pane.className = "snap-carousel-slide";
+      const img = document.createElement("img");
+      img.src = slide.src;
+      img.alt = slide.alt;
+      pane.appendChild(img);
+      track.appendChild(pane);
+    }
+
+    const prevBtn = document.createElement("button");
+    prevBtn.className = "snap-nav-btn snap-nav-prev";
+    prevBtn.type = "button";
+    prevBtn.setAttribute("aria-label", "Previous image");
+    prevBtn.textContent = "‹";
+
+    const nextBtn = document.createElement("button");
+    nextBtn.className = "snap-nav-btn snap-nav-next";
+    nextBtn.type = "button";
+    nextBtn.setAttribute("aria-label", "Next image");
+    nextBtn.textContent = "›";
+
+    carousel.append(track, prevBtn, nextBtn);
+
+    const dotsRow = document.createElement("div");
+    dotsRow.className = "snap-dots-row";
+    const dots = app.slides.map((_s, sIdx) => {
+      const dot = document.createElement("button");
+      dot.className = "snap-dot-btn";
+      dot.type = "button";
+      dot.setAttribute("aria-label", `Show slide ${sIdx + 1}`);
+      dot.addEventListener("click", () => goTo(sIdx));
+      dotsRow.appendChild(dot);
+      return dot;
+    });
+
+    const counter = document.createElement("span");
+    counter.className = "snap-counter";
+    dotsRow.appendChild(counter);
+
+    function goTo(nextIdx) {
+      idx = Math.max(0, Math.min(total - 1, nextIdx));
+      track.style.transform = `translateX(-${idx * 50}%)`;
+      prevBtn.disabled = idx === 0;
+      nextBtn.disabled = idx === total - 1;
+      dots.forEach((d, dIdx) => d.classList.toggle("is-active", dIdx === idx));
+      counter.textContent = `${idx + 1} / ${total}`;
+    }
+
+    prevBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goTo(idx - 1);
+    });
+    nextBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goTo(idx + 1);
+    });
+
+    let dragStartX = null;
+    carousel.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      dragStartX = e.clientX;
+    });
+    carousel.addEventListener("pointerup", (e) => {
+      if (dragStartX === null) return;
+      const dx = e.clientX - dragStartX;
+      dragStartX = null;
+      if (dx <= -32) {
+        goTo(idx + 1);
+      } else if (dx >= 32) {
+        goTo(idx - 1);
+      } else if (!e.target.closest("button")) {
+        goTo((idx + 1) % total);
+      }
+    });
+    carousel.addEventListener("pointercancel", () => {
+      dragStartX = null;
+    });
+
+    goTo(0);
+    homeAppModalBody.append(carousel, dotsRow, createFollowButton(app.followUrl, "Follow on Snapchat"));
+    return {
+      step: (delta) => goTo(idx + delta),
+    };
+  }
+
+  function openHomeAppModal(appKey, triggerEl) {
+    const app = HOME_APPS[appKey];
+    if (!app || !homeAppModalBackdrop) return;
+
+    toggleCalendarPopover(false);
+    if (!activitiesOverlay.hidden) {
+      toggleActivities(false);
+    }
+
+    lastFocusedLauncher = triggerEl || document.activeElement;
+    activeCarouselController = null;
+    homeAppWindow.dataset.mode = app.mode;
+    homeAppModalIcon.src = app.icon;
+    homeAppModalTitle.textContent = app.title;
+    homeAppModalBody.innerHTML = "";
+
+    if (app.mode === "printer") {
+      homeAppOpenTab.href = app.printerUrl;
+      homeAppOpenTab.hidden = false;
+
+      const iframe = document.createElement("iframe");
+      iframe.className = "app-printer-frame";
+      iframe.src = app.printerUrl;
+      iframe.title = app.title;
+      homeAppModalBody.appendChild(iframe);
+    } else if (app.mode === "image") {
+      homeAppOpenTab.hidden = true;
+
+      const stage = document.createElement("div");
+      stage.className = "app-preview-stage";
+      const img = document.createElement("img");
+      img.className = "app-preview-img";
+      img.src = app.image;
+      img.alt = app.alt;
+      stage.appendChild(img);
+      homeAppModalBody.appendChild(stage);
+
+      if (app.showLink) {
+        const capLink = document.createElement("a");
+        capLink.className = "app-link-caption";
+        capLink.href = app.showLink;
+        capLink.target = "_blank";
+        capLink.rel = "noopener noreferrer";
+        capLink.textContent = app.showLink;
+        homeAppModalBody.appendChild(capLink);
+      }
+
+      homeAppModalBody.appendChild(createFollowButton(app.followUrl, `Follow on ${appKey}`));
+    } else if (app.mode === "carousel") {
+      homeAppOpenTab.hidden = true;
+      activeCarouselController = renderCarouselView(app);
+    }
+
+    homeAppModalBackdrop.hidden = false;
+    homeAppModalClose.focus();
+    track("command", `desktop_open:${appKey}`);
+  }
+
+  function showEmailToast() {
+    if (!emailToast) return;
+    emailToast.hidden = false;
+    if (emailCopyBtn) emailCopyBtn.textContent = "Copy";
+    clearTimeout(emailToastTimer);
+    emailToastTimer = setTimeout(() => {
+      emailToast.hidden = true;
+    }, 8000);
+  }
+
+  if (homeAppModalClose) {
+    homeAppModalClose.addEventListener("click", closeHomeAppModal);
+  }
+  if (homeAppModalBackdrop) {
+    homeAppModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === homeAppModalBackdrop) {
+        closeHomeAppModal();
+      }
+    });
+  }
+
+  if (desktopLinkedinLaunch) {
+    desktopLinkedinLaunch.addEventListener("click", () =>
+      openHomeAppModal("linkedin", desktopLinkedinLaunch)
+    );
+  }
+  if (desktopGithubLaunch) {
+    desktopGithubLaunch.addEventListener("click", () =>
+      openHomeAppModal("github", desktopGithubLaunch)
+    );
+  }
+  if (desktopInstagramLaunch) {
+    desktopInstagramLaunch.addEventListener("click", () =>
+      openHomeAppModal("instagram", desktopInstagramLaunch)
+    );
+  }
+  if (desktopSnapchatLaunch) {
+    desktopSnapchatLaunch.addEventListener("click", () =>
+      openHomeAppModal("snapchat", desktopSnapchatLaunch)
+    );
+  }
+  if (desktopFacebookLaunch) {
+    desktopFacebookLaunch.addEventListener("click", () => {
+      track("command", "desktop_open:facebook");
+    });
+  }
+  if (desktopXLaunch) {
+    desktopXLaunch.addEventListener("click", () => {
+      track("command", "desktop_open:x");
+    });
+  }
+  if (desktopEmailLaunch) {
+    desktopEmailLaunch.addEventListener("click", () => {
+      track("command", "desktop_open:email");
+      showEmailToast();
+    });
+  }
+
+  if (emailCopyBtn) {
+    emailCopyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("sudarshanachand007@gmail.com");
+        emailCopyBtn.textContent = "Copied!";
+      } catch (_err) {
+        emailCopyBtn.textContent = "sudarshanachand007@gmail.com";
+      }
+    });
+  }
+  if (emailToastClose && emailToast) {
+    emailToastClose.addEventListener("click", () => {
+      clearTimeout(emailToastTimer);
+      emailToast.hidden = true;
+    });
+  }
 
   // ===========================
   // Power Button Exit Modal
@@ -338,6 +688,23 @@
   });
 
   document.addEventListener("keydown", (e) => {
+    if (homeAppModalBackdrop && !homeAppModalBackdrop.hidden) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeHomeAppModal();
+        return;
+      }
+      if (activeCarouselController && e.key === "ArrowLeft") {
+        e.preventDefault();
+        activeCarouselController.step(-1);
+        return;
+      }
+      if (activeCarouselController && e.key === "ArrowRight") {
+        e.preventDefault();
+        activeCarouselController.step(1);
+        return;
+      }
+    }
     if (e.key === "Escape") {
       if (!exitModalBackdrop.hidden) {
         closeExitModal();
@@ -357,7 +724,12 @@
   // Interactive Terminal Logic
   // ===========================
   function focusTerminal() {
-    if (!terminalWindow.hidden && exitModalBackdrop.hidden && poweroffScreen.hidden) {
+    if (
+      !terminalWindow.hidden &&
+      exitModalBackdrop.hidden &&
+      poweroffScreen.hidden &&
+      (!homeAppModalBackdrop || homeAppModalBackdrop.hidden)
+    ) {
       terminalInput.focus({ preventScroll: true });
       syncCursorDisplay();
     }
@@ -622,15 +994,15 @@
 
     const statusLine = document.createElement("span");
     statusLine.className = "execute-status";
-    statusLine.textContent = "Launching THE PORTFOLIO DEPOT...";
+    statusLine.textContent = "Launching Portfolio...";
 
     const link = document.createElement("a");
     link.className = "execute-link";
-    link.href = "depot.html";
-    link.textContent = "Open depot.html →";
+    link.href = EXECUTE_TARGET_URL;
+    link.textContent = "Open Portfolio →";
     link.addEventListener("click", (e) => {
       e.preventDefault();
-      navigateToDepotSmooth();
+      navigateToPortfolioSmooth();
     });
 
     card.append(statusLine, link);
@@ -638,18 +1010,18 @@
     return out;
   }
 
-  function navigateToDepotSmooth() {
+  function navigateToPortfolioSmooth() {
     const reduced =
       window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const curtain = document.getElementById("page-transition-curtain");
     if (!curtain || reduced) {
-      window.location.href = "depot.html";
+      window.location.href = EXECUTE_TARGET_URL;
       return;
     }
     curtain.classList.add("is-active");
     setTimeout(() => {
-      window.location.href = "depot.html";
-    }, 360);
+      window.location.href = EXECUTE_TARGET_URL;
+    }, 340);
   }
 
   function clearTerminal() {
@@ -866,7 +1238,7 @@
       updateRightStatusBadge(true);
       terminalBody.scrollTop = terminalBody.scrollHeight;
       setTimeout(() => {
-        navigateToDepotSmooth();
+        navigateToPortfolioSmooth();
       }, 220);
       return;
     }

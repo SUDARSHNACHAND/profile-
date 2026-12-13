@@ -181,6 +181,19 @@ body {
   padding: 14px 16px;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
   z-index: 60;
+  transform-origin: top center;
+  animation: popover-drop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes popover-drop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
 }
 
 .calendar-header {
@@ -267,33 +280,129 @@ body {
 
 .desktop-shortcuts {
   position: absolute;
-  top: 22px;
-  left: 22px;
+  inset: 20px;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: flex-start;
+  gap: 8px 14px;
+  pointer-events: none;
+  overflow: hidden;
 }
 
 .desktop-shortcut {
   appearance: none;
+  pointer-events: auto;
+  width: 80px;
   border: 1px solid transparent;
   background: transparent;
   color: #e6edf3;
+  text-decoration: none;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 10px 12px;
-  border-radius: 10px;
+  gap: 5px;
+  padding: 7px 6px;
+  border-radius: 12px;
   cursor: pointer;
   font-family: inherit;
   font-size: 12px;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  font-weight: 500;
+  transition:
+    background-color 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .desktop-shortcut:hover,
 .desktop-shortcut:focus-visible {
-  background-color: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.14);
+  background-color: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.16);
   outline: none;
+}
+
+.desktop-shortcut:active {
+  transform: scale(0.95);
+}
+
+.desktop-shortcuts.is-revealing .desktop-shortcut {
+  animation: shortcut-enter 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.desktop-shortcuts.is-revealing .desktop-shortcut:nth-child(2) { animation-delay: 18ms; }
+.desktop-shortcuts.is-revealing .desktop-shortcut:nth-child(3) { animation-delay: 36ms; }
+.desktop-shortcuts.is-revealing .desktop-shortcut:nth-child(4) { animation-delay: 54ms; }
+.desktop-shortcuts.is-revealing .desktop-shortcut:nth-child(5) { animation-delay: 72ms; }
+.desktop-shortcuts.is-revealing .desktop-shortcut:nth-child(6) { animation-delay: 90ms; }
+.desktop-shortcuts.is-revealing .desktop-shortcut:nth-child(7) { animation-delay: 108ms; }
+.desktop-shortcuts.is-revealing .desktop-shortcut:nth-child(8) { animation-delay: 126ms; }
+
+@keyframes shortcut-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.desktop-shortcut-icon {
+  width: 46px;
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.desktop-shortcut:hover .desktop-shortcut-icon,
+.desktop-shortcut:focus-visible .desktop-shortcut-icon {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.desktop-shortcut-icon.is-tile-rounded {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+}
+
+.desktop-shortcut-icon.is-tile-circle {
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+}
+
+.desktop-shortcut-icon.is-tile-light {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  padding: 6px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+}
+
+.desktop-shortcut-icon.is-tile-dark-border {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #000000;
+}
+
+.desktop-shortcut-icon svg,
+.desktop-app-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.desktop-shortcut-label {
+  text-align: center;
+  line-height: 1.2;
+  color: #edf2f7;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  word-break: break-word;
 }
 
 .terminal-window {
@@ -308,7 +417,23 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
   overflow: hidden;
-  transition: width 0.16s ease, height 0.16s ease, border-radius 0.16s ease;
+  transition:
+    width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: terminal-enter 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes terminal-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 .terminal-window.is-maximized {
@@ -385,6 +510,7 @@ body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  scroll-behavior: smooth;
   padding: 16px 14px 28px;
   font-family: var(--font-mono);
   font-size: 14px;
@@ -421,6 +547,18 @@ body {
 
 .history-entry {
   margin-bottom: 12px;
+  animation: term-entry-in 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes term-entry-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .prompt-block {
@@ -730,6 +868,16 @@ body {
   align-items: center;
   justify-content: center;
   z-index: 45;
+  animation: backdrop-fade-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes backdrop-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .activities-inner {
@@ -1000,13 +1148,30 @@ body {
    =========================== */
 @media (max-width: 640px) {
   .top-bar {
+    grid-template-columns: auto 1fr auto;
+    gap: 4px;
     padding: 0 6px;
-    font-size: 11.5px;
+    font-size: 11px;
+  }
+
+  .top-bar-left {
+    gap: 2px;
   }
 
   .top-bar-btn {
-    padding: 0 7px;
-    font-size: 11.5px;
+    padding: 0 6px;
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .top-bar-clock {
+    padding: 0 4px;
+    white-space: nowrap;
+    font-size: 10.5px;
+  }
+
+  #activities-btn {
+    display: none;
   }
 
   .system-indicators {
@@ -1034,6 +1199,442 @@ body {
   .right-status-pill {
     display: none;
   }
+
+  .desktop-shortcuts {
+    inset: 14px;
+    gap: 8px 10px;
+  }
+
+  .desktop-shortcut {
+    width: 74px;
+    padding: 8px 6px;
+    font-size: 11px;
+  }
+
+  .desktop-shortcut-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .email-toast {
+    width: calc(100vw - 24px);
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+}
+
+/* ===========================
+   Home Desktop App Viewer Modal
+   =========================== */
+.home-app-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 7, 14, 0.72);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 82;
+  animation: backdrop-fade-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-app-window {
+  background: #171a24;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.78);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-width: min(94vw, 940px);
+  max-height: calc(100dvh - 32px);
+  animation: modal-pop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-app-titlebar {
+  height: 40px;
+  flex-shrink: 0;
+  background: #242733;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 12px 0 14px;
+  user-select: none;
+}
+
+.home-app-heading-group {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.home-app-modal-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.home-app-modal-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #edf2f7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-app-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.home-app-open-tab {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.07);
+  color: #dbeafe;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.home-app-open-tab:hover,
+.home-app-open-tab:focus-visible {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.3);
+  outline: none;
+}
+
+.home-app-modal-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px 20px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.home-app-window[data-mode="printer"] .home-app-modal-body {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.app-printer-frame {
+  width: min(500px, calc(100vw - 34px));
+  height: min(760px, calc(100dvh - 94px));
+  border: 0;
+  display: block;
+  background: #0a0e1f;
+}
+
+.app-preview-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.app-preview-img {
+  max-width: min(860px, 100%);
+  max-height: min(60dvh, 520px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  display: block;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.app-link-caption {
+  display: inline-block;
+  max-width: min(440px, 100%);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #93c5fd;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.app-link-caption:hover,
+.app-link-caption:focus-visible {
+  background: rgba(96, 165, 250, 0.15);
+  color: #dbeafe;
+  outline: none;
+}
+
+/* Follow pill button modeled directly on attached Follow control */
+.app-follow-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: min(360px, 100%);
+  height: 48px;
+  padding: 0 28px;
+  border-radius: 18px;
+  background: #4b65f7;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  box-shadow: 0 8px 22px rgba(75, 101, 247, 0.36);
+  transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+  flex-shrink: 0;
+}
+
+.app-follow-btn:hover,
+.app-follow-btn:focus-visible {
+  background: #5c74ff;
+  box-shadow: 0 10px 26px rgba(92, 116, 255, 0.48);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.app-follow-btn:active {
+  transform: scale(0.985);
+}
+
+/* Snapchat 2-Image Horizontal Slide Carousel */
+.snap-carousel {
+  position: relative;
+  width: min(312px, calc(100vw - 74px));
+  overflow: hidden;
+  border-radius: 14px;
+  background: transparent;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+
+.snap-carousel:active {
+  cursor: grabbing;
+}
+
+.snap-carousel-track {
+  display: flex;
+  width: 200%;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.snap-carousel-slide {
+  flex: 0 0 50%;
+  width: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.snap-carousel-slide img {
+  width: 100%;
+  max-height: min(55dvh, 480px);
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.snap-nav-btn {
+  appearance: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(12, 15, 24, 0.72);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+  z-index: 2;
+}
+
+.snap-nav-prev {
+  left: 10px;
+}
+
+.snap-nav-next {
+  right: 10px;
+}
+
+.snap-nav-btn:hover,
+.snap-nav-btn:focus-visible {
+  background: rgba(75, 101, 247, 0.9);
+  border-color: rgba(255, 255, 255, 0.5);
+  outline: none;
+}
+
+.snap-nav-btn:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+.snap-nav-btn:disabled:hover {
+  background: rgba(12, 15, 24, 0.72);
+}
+
+.snap-dots-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.snap-dot-btn {
+  appearance: none;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.snap-dot-btn.is-active {
+  width: 22px;
+  background: #facc15;
+}
+
+.snap-counter {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: #cbd5e1;
+  margin-left: 2px;
+}
+
+/* Email Quick Action Toast */
+.email-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 84;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px 10px 14px;
+  border-radius: 14px;
+  background: rgba(24, 27, 37, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 46px rgba(0, 0, 0, 0.65);
+  animation: modal-pop 0.16s ease-out;
+}
+
+.email-toast-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.email-toast-icon {
+  width: 28px;
+  height: 28px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #ffffff;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.email-toast-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.email-toast-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.email-toast-addr {
+  color: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+
+.email-toast-addr:hover {
+  text-decoration: underline;
+}
+
+.email-toast-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.email-toast-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f1f5f9;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 9px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.email-toast-btn:hover,
+.email-toast-btn:focus-visible {
+  background: rgba(255, 255, 255, 0.18);
+  outline: none;
+}
+
+.email-toast-btn-primary {
+  background: #4b65f7;
+  border-color: #5c74ff;
+  color: #ffffff;
+}
+
+.email-toast-btn-primary:hover,
+.email-toast-btn-primary:focus-visible {
+  background: #5c74ff;
 }
 
 /* Smooth Same-Page Transition Curtain */
@@ -1043,11 +1644,38 @@ body {
   z-index: 9999;
   pointer-events: none;
   opacity: 0;
-  background: linear-gradient(180deg, #f3f8fc 0%, #dff0f8 58%, #cbe5f2 86%, #ede4d5 100%);
-  transition: opacity 0.36s cubic-bezier(0.4, 0, 0.2, 1);
+  background: radial-gradient(circle at 50% 45%, #161d30 0%, #090c14 70%, #05070c 100%);
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
 }
 
 .page-transition-curtain.is-active {
   opacity: 1;
   pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-body {
+    scroll-behavior: auto;
+  }
+
+  .calendar-popover,
+  .desktop-shortcuts.is-revealing .desktop-shortcut,
+  .terminal-window,
+  .history-entry,
+  .activities-overlay,
+  .exit-notification-card,
+  .home-app-modal-backdrop,
+  .home-app-window,
+  .email-toast {
+    animation: none !important;
+  }
+
+  .page-transition-curtain,
+  .snap-carousel-track,
+  .desktop-shortcut,
+  .desktop-shortcut-icon,
+  .terminal-window {
+    transition: none !important;
+  }
 }
