@@ -209,7 +209,16 @@
     const prefs = global.DashPrefs.get();
     const shortcuts = prefs.shortcuts;
     const metrics = computeGridMetrics(shortcuts);
-    shortcutsHostEl.style.minHeight = `${Math.max(metrics.canvasH, 320)}px`;
+    const maxOccupiedRow = shortcuts.reduce(
+      (maxR, s, idx) => Math.max(maxR, Math.floor((Number.isInteger(s.gridCell) ? s.gridCell : idx) / metrics.cols)),
+      0
+    );
+    const compactGridH = (maxOccupiedRow + 1) * metrics.stepY + metrics.padY * 2;
+    shortcutsHostEl.style.minHeight = editMode
+      ? `${Math.max(metrics.canvasH, 320)}px`
+      : prefs.layoutMode === "freeform"
+      ? `${Math.max(metrics.canvasH, 320)}px`
+      : `${Math.max(compactGridH, 120)}px`;
     if (gridOverlayEl) {
       gridOverlayEl.style.minHeight = `${Math.max(metrics.canvasH, 320)}px`;
     }
@@ -914,6 +923,41 @@
 
     setupPinchGestures();
     initShakeSensor();
+
+    const addModal = document.getElementById("add-shortcut-modal-backdrop");
+    const addForm = document.getElementById("home-add-shortcut-form");
+    const closeAddBtn = document.getElementById("add-sc-close-btn");
+    const cancelAddBtn = document.getElementById("add-sc-cancel-btn");
+    const closeAddModal = () => {
+      if (addModal) addModal.hidden = true;
+    };
+    if (closeAddBtn) closeAddBtn.addEventListener("click", closeAddModal);
+    if (cancelAddBtn) cancelAddBtn.addEventListener("click", closeAddModal);
+    if (addModal) {
+      addModal.addEventListener("click", (e) => {
+        if (e.target === addModal) closeAddModal();
+      });
+    }
+    if (addForm) {
+      addForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const msgEl = document.getElementById("dash-shortcut-msg");
+        const res = addShortcut({
+          label: document.getElementById("sc-name-input").value,
+          url: document.getElementById("sc-url-input").value,
+          badge: document.getElementById("sc-badge-input").value,
+          color: document.getElementById("sc-color-input").value,
+        });
+        if (!res.ok) {
+          if (msgEl) msgEl.textContent = res.error;
+          return;
+        }
+        addForm.reset();
+        document.getElementById("sc-color-input").value = "#16a34a";
+        if (msgEl) msgEl.textContent = "";
+        closeAddModal();
+      });
+    }
 
     let resizeTimer = null;
     window.addEventListener("resize", () => {

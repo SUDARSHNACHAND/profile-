@@ -151,6 +151,8 @@
       reduceMotion: false,
       layoutMode: "grid",
       gridCols: 0,
+      volume: 80,
+      muted: false,
       speedAutoProbe: false,
       speedDownloadEndpoint: DEFAULT_ENDPOINTS.download,
       speedUploadEndpoint: DEFAULT_ENDPOINTS.upload,
@@ -273,16 +275,11 @@
       }
     }
 
-    const rawProfile =
-      typeof raw.lockProfileSrc === "string" && raw.lockProfileSrc.trim()
-        ? raw.lockProfileSrc.trim()
-        : DEFAULT_LOCK_PROFILE;
-    const validProfile =
-      rawProfile.startsWith("data:image/") ||
-      rawProfile.startsWith("wallpaper%20linux/") ||
-      rawProfile.startsWith("home%20contact/")
-        ? rawProfile
-        : DEFAULT_LOCK_PROFILE;
+    const volume =
+      typeof raw.volume === "number" && Number.isFinite(raw.volume)
+        ? clamp(Math.round(raw.volume), 0, 100)
+        : 80;
+    const muted = Boolean(raw.muted);
 
     return {
       theme,
@@ -290,6 +287,8 @@
       reduceMotion: Boolean(raw.reduceMotion),
       layoutMode,
       gridCols,
+      volume,
+      muted,
       speedAutoProbe: Boolean(raw.speedAutoProbe),
       speedDownloadEndpoint:
         typeof raw.speedDownloadEndpoint === "string" &&
@@ -303,7 +302,7 @@
           : DEFAULT_ENDPOINTS.upload,
       wallpaperBg: sanitizeWallpaperEntry(raw.wallpaperBg),
       wallpaperLock: sanitizeWallpaperEntry(raw.wallpaperLock) || { ...DEFAULT_LOCK_WALLPAPER },
-      lockProfileSrc: validProfile,
+      lockProfileSrc: DEFAULT_LOCK_PROFILE,
       seededWallpaperApp: true,
       shortcuts,
     };
@@ -311,6 +310,9 @@
 
   const listeners = new Set();
   let state = loadFromStorage();
+  if (global.document && global.document.documentElement) {
+    global.document.documentElement.dataset.theme = state.theme === "light" ? "light" : "dark";
+  }
 
   function loadFromStorage() {
     try {

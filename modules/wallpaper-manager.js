@@ -62,7 +62,6 @@
     bg: "Background",
     lock: "Lock Screen",
     both: "Both (Background & Lock Screen)",
-    profile: "Lock Screen Profile Avatar",
   };
 
   let backdropEl = null;
@@ -229,11 +228,6 @@
         </div>
         <p class="wp-common-note">
           Unified common wallpaper library across all devices — selecting any artwork adapts live to your current viewport (${vp.orientation.toLowerCase()}).
-          ${
-            editorState.destination === "profile"
-              ? " · Choosing image for Lock Screen Profile Avatar."
-              : ""
-          }
         </p>
       </div>
       <div class="wp-grid" id="wp-grid">
@@ -500,8 +494,6 @@
     else if (dest === "both") {
       patch.wallpaperBg = entry;
       patch.wallpaperLock = entry;
-    } else if (dest === "profile") {
-      patch.lockProfileSrc = entry.src;
     }
 
     global.DashPrefs.update(patch);
@@ -520,7 +512,6 @@
   function renderEditor() {
     const vp = getDeviceViewportInfo();
     const aspectStyle = `aspect-ratio: ${vp.w} / ${vp.h};`;
-    const isProfileDest = editorState.destination === "profile";
 
     bodyEl.innerHTML = `
       <div class="wp-editor-layout">
@@ -534,7 +525,7 @@
         </div>
 
         <div class="wp-editor-stage-wrap">
-          <div id="wp-editor-frame" class="wp-editor-frame${isProfileDest ? " is-profile-frame" : ""}" style="${isProfileDest ? "" : aspectStyle}">
+          <div id="wp-editor-frame" class="wp-editor-frame" style="${aspectStyle}">
             <img id="wp-editor-img" class="wp-editor-img" src="${editorState.item.src}" alt="${editorState.item.name}" draggable="false" />
             <div class="wp-editor-hint">Drag to reposition · Pinch or slider to zoom</div>
           </div>
@@ -567,11 +558,6 @@
               <button type="button" class="wp-ctrl-btn" data-wp-dest="bg">Set as Background</button>
               <button type="button" class="wp-ctrl-btn" data-wp-dest="lock">Set as Lock Screen</button>
               <button type="button" class="wp-ctrl-btn" data-wp-dest="both">Set as Both</button>
-              ${
-                onReturnToLockCallback
-                  ? '<button type="button" class="wp-ctrl-btn" data-wp-dest="profile">Lock Profile Photo</button>'
-                  : ""
-              }
               <button type="button" id="wp-apply-open-confirm-btn" class="dash-btn dash-btn-accent">Apply Wallpaper</button>
             </div>
           </div>

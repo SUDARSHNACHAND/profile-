@@ -101,11 +101,10 @@
         <div class="dash-header-actions">
           <nav class="dash-section-nav" aria-label="Dashboard sections">
             <button type="button" class="dash-nav-chip is-active" data-dash-jump="all">All Panels</button>
-            <button type="button" class="dash-nav-chip" data-dash-jump="dash-sec-home">Home Layout</button>
+            <button type="button" class="dash-nav-chip" data-dash-jump="dash-sec-system">System Overview</button>
             <button type="button" class="dash-nav-chip" data-dash-jump="dash-sec-battery">Battery</button>
-            <button type="button" class="dash-nav-chip" data-dash-jump="dash-sec-network">Network &amp; Speed</button>
-            <button type="button" class="dash-nav-chip" data-dash-jump="dash-sec-shortcuts">Shortcuts</button>
-            <button type="button" class="dash-nav-chip" data-dash-jump="dash-sec-ui">UI Settings</button>
+            <button type="button" class="dash-nav-chip" data-dash-jump="dash-sec-network">Networking</button>
+            <button type="button" class="dash-nav-chip" data-dash-jump="dash-sec-speed">Speed Monitor</button>
           </nav>
           <button id="dash-close-btn" class="win-ctrl-btn win-ctrl-close dash-close-btn" type="button" aria-label="Close Dashboard">
             <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
@@ -115,7 +114,7 @@
         </div>
       </div>
 
-      <div class="dash-grid">
+      <div class="dash-grid dash-grid-four">
         <!-- 1. System Overview -->
         <section id="dash-sec-system" class="dash-card">
           <header class="dash-card-head">
@@ -125,47 +124,10 @@
           <div class="dash-kv-grid" id="dash-system-kv"></div>
         </section>
 
-        <!-- 2. Home Screen Customization -->
-        <section id="dash-sec-home" class="dash-card">
-          <header class="dash-card-head">
-            <span class="dash-card-kicker">02 / HOME SCREEN CUSTOMIZATION</span>
-            <span id="dash-motion-badge" class="dash-pill">Checking...</span>
-          </header>
-          <p class="dash-hint-copy">
-            Two-finger pinch in/out (or Ctrl+Scroll) toggles compact Edit Mode. Long-press icons to drag anywhere, or shake your device to fill empty grid cells.
-          </p>
-          <div class="dash-control-row">
-            <button type="button" id="dash-toggle-edit-btn" class="dash-btn dash-btn-accent">Enter Edit Mode (Pinch)</button>
-            <button type="button" id="dash-shake-tidy-btn" class="dash-btn">Shake to Rearrange</button>
-            <button type="button" id="dash-open-home-btn" class="dash-btn">View Home Desktop ↗</button>
-            <button type="button" id="dash-motion-perm-btn" class="dash-btn" hidden>Enable Motion Sensor</button>
-          </div>
-          <div class="dash-form-row">
-            <label class="dash-field">
-              <span>Placement Mode</span>
-              <select id="dash-layout-select">
-                <option value="grid">Custom Grid Layout</option>
-                <option value="freeform">Freeform Icon Placement</option>
-              </select>
-            </label>
-            <label class="dash-field">
-              <span>Grid Columns</span>
-              <select id="dash-cols-select">
-                <option value="0">Auto Responsive</option>
-                <option value="3">3 Columns</option>
-                <option value="4">4 Columns</option>
-                <option value="5">5 Columns</option>
-                <option value="6">6 Columns</option>
-              </select>
-            </label>
-          </div>
-          <div id="dash-grid-summary" class="dash-footnote"></div>
-        </section>
-
-        <!-- 3. Battery Monitoring Widget (Live Liquid Battery) -->
+        <!-- 2. Battery Monitoring -->
         <section id="dash-sec-battery" class="dash-card">
           <header class="dash-card-head">
-            <span class="dash-card-kicker">03 / BATTERY MONITORING</span>
+            <span class="dash-card-kicker">02 / BATTERY MONITORING</span>
             <span id="dash-bat-source-badge" class="dash-pill">Checking...</span>
           </header>
           <div class="bat-widget-body glass-inner-tile">
@@ -183,19 +145,19 @@
           </p>
         </section>
 
-        <!-- 4. Network Information -->
+        <!-- 3. Networking Information -->
         <section id="dash-sec-network" class="dash-card">
           <header class="dash-card-head">
-            <span class="dash-card-kicker">04 / NETWORK INFORMATION</span>
+            <span class="dash-card-kicker">03 / NETWORKING INFORMATION</span>
             <span id="dash-net-online-badge" class="dash-pill">Online</span>
           </header>
           <div class="dash-kv-grid" id="dash-net-kv"></div>
         </section>
 
-        <!-- 5. Network Speed Monitor -->
+        <!-- 4. Network Speed Monitor -->
         <section id="dash-sec-speed" class="dash-card">
           <header class="dash-card-head">
-            <span class="dash-card-kicker">05 / NETWORK SPEED MONITOR</span>
+            <span class="dash-card-kicker">04 / NETWORK SPEED MONITOR</span>
             <span class="dash-pill dash-pill-est">Estimated Endpoint Test</span>
           </header>
           <div class="speed-meters">
@@ -235,56 +197,6 @@
             </div>
           </details>
           <p id="dash-speed-disclosure" class="dash-footnote"></p>
-        </section>
-
-        <!-- 6. Website App Shortcuts -->
-        <section id="dash-sec-shortcuts" class="dash-card">
-          <header class="dash-card-head">
-            <span class="dash-card-kicker">06 / WEBSITE APP SHORTCUTS</span>
-            <button type="button" id="dash-restore-shortcuts-btn" class="dash-btn dash-btn-sm">Restore Defaults</button>
-          </header>
-          <form id="dash-add-shortcut-form" class="dash-shortcut-form">
-            <input type="text" id="sc-name-input" placeholder="App name" maxlength="28" required />
-            <input type="text" id="sc-url-input" placeholder="https://example.com" maxlength="400" required />
-            <input type="text" id="sc-badge-input" placeholder="Badge (DOC)" maxlength="3" />
-            <input type="color" id="sc-color-input" value="#16a34a" title="Badge color" aria-label="Shortcut badge color" />
-            <button type="submit" class="dash-btn dash-btn-accent">+ Add</button>
-          </form>
-          <div id="dash-shortcut-msg" class="dash-footnote" aria-live="polite"></div>
-          <ul id="dash-shortcuts-list" class="dash-shortcuts-list"></ul>
-        </section>
-
-        <!-- 7. User Interface Settings -->
-        <section id="dash-sec-ui" class="dash-card">
-          <header class="dash-card-head">
-            <span class="dash-card-kicker">07 / USER INTERFACE SETTINGS</span>
-            <span class="dash-pill dash-pill-real">LocalStorage Saved</span>
-          </header>
-          <div class="dash-form-row">
-            <label class="dash-field">
-              <span>Interface Theme</span>
-              <select id="dash-theme-select">
-                <option value="dark">Dark Terminal</option>
-                <option value="light">Light Linux</option>
-              </select>
-            </label>
-            <label class="dash-field">
-              <span>Terminal Accent Color</span>
-              <select id="dash-accent-select">
-                <option value="green">Phosphor Green (#6ee787)</option>
-                <option value="emerald">Emerald Mint (#34d399)</option>
-                <option value="cyan">Plasma Cyan (#38bdf8)</option>
-                <option value="amber">Amber TTY (#fbbf24)</option>
-              </select>
-            </label>
-          </div>
-          <div class="dash-control-row">
-            <label class="dash-switch-row">
-              <input type="checkbox" id="dash-reduce-motion-toggle" />
-              <span>Reduce UI &amp; Widget Animations</span>
-            </label>
-            <button type="button" id="dash-clear-prefs-btn" class="dash-btn dash-btn-danger">Reset All Preferences</button>
-          </div>
         </section>
       </div>
     `;
@@ -526,116 +438,15 @@
     }
   }
 
-  function renderHomeAndShortcutsSections(prefs) {
-    const toggleEdit = document.getElementById("dash-toggle-edit-btn");
-    const layoutSel = document.getElementById("dash-layout-select");
-    const colsSel = document.getElementById("dash-cols-select");
-    const gridSummary = document.getElementById("dash-grid-summary");
+  function syncDesktopWidgetStatus(prefs) {
     const dwLayoutTag = document.getElementById("dw-layout-tag");
     const dwEditBtn = document.getElementById("dw-edit-btn");
-
     const editing = global.HomeCustomizer ? global.HomeCustomizer.isEditMode() : false;
-    if (toggleEdit) {
-      toggleEdit.textContent = editing ? "Done Editing" : "Enter Edit Mode (Pinch)";
-    }
-    if (dwEditBtn) {
-      dwEditBtn.textContent = editing ? "Done" : "Pinch / Edit";
-    }
-    if (layoutSel) layoutSel.value = prefs.layoutMode;
-    if (colsSel) {
-      colsSel.value = String(prefs.gridCols);
-      colsSel.disabled = prefs.layoutMode !== "grid";
-    }
+    if (dwEditBtn) dwEditBtn.textContent = editing ? "Done" : "Pinch / Edit";
     if (dwLayoutTag) dwLayoutTag.textContent = prefs.layoutMode === "freeform" ? "Freeform" : "Grid";
 
-    if (gridSummary && global.HomeCustomizer) {
-      const { emptyCells } = global.HomeCustomizer.getEmptyCellsInfo();
-      gridSummary.textContent =
-        prefs.layoutMode === "grid"
-          ? `${prefs.shortcuts.length} shortcuts placed · ${emptyCells.length} empty grid cell(s) before last icon`
-          : `${prefs.shortcuts.length} shortcuts in Freeform placement mode`;
-    }
-
-    const motionBadge = document.getElementById("dash-motion-badge");
-    const motionBtn = document.getElementById("dash-motion-perm-btn");
-    if (global.HomeCustomizer) {
-      const m = global.HomeCustomizer.getShakeStatus();
-      if (motionBadge) motionBadge.textContent = m.label;
-      if (motionBtn) motionBtn.hidden = m.status !== "permission-needed";
-    }
-
-    const listEl = document.getElementById("dash-shortcuts-list");
-    if (listEl) {
-      listEl.innerHTML = "";
-      prefs.shortcuts.forEach((item, idx) => {
-        const li = document.createElement("li");
-        li.className = "dash-shortcut-row";
-
-        const info = document.createElement("div");
-        info.className = "dash-sc-info";
-        const name = document.createElement("strong");
-        name.textContent = item.label;
-        const sub = document.createElement("span");
-        sub.textContent =
-          item.actionType === "builtin" ? `Built-in (${item.actionTarget})` : item.actionTarget;
-        info.append(name, sub);
-
-        const acts = document.createElement("div");
-        acts.className = "dash-sc-actions";
-
-        const upBtn = document.createElement("button");
-        upBtn.type = "button";
-        upBtn.className = "dash-btn dash-btn-xs";
-        upBtn.textContent = "↑";
-        upBtn.disabled = idx === 0;
-        upBtn.setAttribute("aria-label", `Move ${item.label} earlier`);
-        upBtn.addEventListener("click", () => global.HomeCustomizer.reorderShortcut(item.id, -1));
-
-        const dnBtn = document.createElement("button");
-        dnBtn.type = "button";
-        dnBtn.className = "dash-btn dash-btn-xs";
-        dnBtn.textContent = "↓";
-        dnBtn.disabled = idx === prefs.shortcuts.length - 1;
-        dnBtn.setAttribute("aria-label", `Move ${item.label} later`);
-        dnBtn.addEventListener("click", () => global.HomeCustomizer.reorderShortcut(item.id, 1));
-
-        acts.append(upBtn, dnBtn);
-
-        if (item.actionType === "url") {
-          const openA = document.createElement("a");
-          openA.className = "dash-btn dash-btn-xs";
-          openA.href = item.actionTarget;
-          openA.target = "_blank";
-          openA.rel = "noopener noreferrer";
-          openA.textContent = "↗";
-          openA.setAttribute("aria-label", `Open ${item.label}`);
-          acts.appendChild(openA);
-        }
-
-        if (item.removable !== false) {
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "dash-btn dash-btn-xs dash-btn-danger";
-          delBtn.textContent = "×";
-          delBtn.setAttribute("aria-label", `Remove ${item.label}`);
-          delBtn.addEventListener("click", () => global.HomeCustomizer.removeShortcut(item.id));
-          acts.appendChild(delBtn);
-        }
-
-        li.append(info, acts);
-        listEl.appendChild(li);
-      });
-    }
-
-    const themeSel = document.getElementById("dash-theme-select");
-    const accentSel = document.getElementById("dash-accent-select");
-    const reduceToggle = document.getElementById("dash-reduce-motion-toggle");
     const dlInput = document.getElementById("dash-dl-endpoint-input");
     const ulInput = document.getElementById("dash-ul-endpoint-input");
-
-    if (themeSel) themeSel.value = prefs.theme;
-    if (accentSel) accentSel.value = prefs.accent;
-    if (reduceToggle) reduceToggle.checked = Boolean(prefs.reduceMotion);
     if (dlInput && document.activeElement !== dlInput) dlInput.value = prefs.speedDownloadEndpoint;
     if (ulInput && document.activeElement !== ulInput) ulInput.value = prefs.speedUploadEndpoint;
   }
@@ -653,10 +464,6 @@
         const cards = dashEl.querySelectorAll(".dash-card");
         if (target === "all") {
           cards.forEach((c) => (c.hidden = false));
-        } else if (target === "dash-sec-network") {
-          cards.forEach((c) => {
-            c.hidden = c.id !== "dash-sec-network" && c.id !== "dash-sec-speed";
-          });
         } else {
           cards.forEach((c) => {
             c.hidden = c.id !== target;
@@ -667,33 +474,6 @@
 
       if (e.target.closest("#dash-close-btn") && typeof navigateHook === "function") {
         navigateHook("close");
-        return;
-      }
-
-      if (e.target.closest("#dash-toggle-edit-btn")) {
-        const next = !global.HomeCustomizer.isEditMode();
-        global.HomeCustomizer.setEditMode(next);
-        if (next && typeof navigateHook === "function") {
-          navigateHook("home");
-        } else {
-          syncAll();
-        }
-        return;
-      }
-
-      if (e.target.closest("#dash-shake-tidy-btn")) {
-        global.HomeCustomizer.rearrangeGrid("Manual tidy");
-        syncAll();
-        return;
-      }
-
-      if (e.target.closest("#dash-open-home-btn") && typeof navigateHook === "function") {
-        navigateHook("home");
-        return;
-      }
-
-      if (e.target.closest("#dash-motion-perm-btn")) {
-        global.HomeCustomizer.requestShakePermission().then(syncAll);
         return;
       }
 
@@ -717,56 +497,15 @@
           speedDownloadEndpoint: global.DashPrefs.DEFAULT_ENDPOINTS.download,
           speedUploadEndpoint: global.DashPrefs.DEFAULT_ENDPOINTS.upload,
         });
-        return;
-      }
-
-      if (e.target.closest("#dash-restore-shortcuts-btn")) {
-        global.DashPrefs.resetShortcuts();
-        return;
-      }
-
-      if (e.target.closest("#dash-clear-prefs-btn")) {
-        global.DashPrefs.resetAll();
       }
     });
 
-    const addForm = document.getElementById("dash-add-shortcut-form");
-    if (addForm) {
-      addForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const msgEl = document.getElementById("dash-shortcut-msg");
-        const res = global.HomeCustomizer.addShortcut({
-          label: document.getElementById("sc-name-input").value,
-          url: document.getElementById("sc-url-input").value,
-          badge: document.getElementById("sc-badge-input").value,
-          color: document.getElementById("sc-color-input").value,
-        });
-        if (!res.ok) {
-          if (msgEl) msgEl.textContent = res.error;
-          return;
-        }
-        addForm.reset();
-        document.getElementById("sc-color-input").value = "#16a34a";
-        if (msgEl) msgEl.textContent = "Shortcut added to Home Screen and saved in LocalStorage.";
-      });
+    const autoToggle = document.getElementById("dash-speed-auto-toggle");
+    if (autoToggle) {
+      autoToggle.addEventListener("change", () =>
+        global.DashPrefs.update({ speedAutoProbe: autoToggle.checked })
+      );
     }
-
-    const bindChange = (id, fn) => {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener("change", () => fn(el));
-    };
-    bindChange("dash-layout-select", (el) => global.DashPrefs.update({ layoutMode: el.value }));
-    bindChange("dash-cols-select", (el) =>
-      global.DashPrefs.update({ gridCols: Number(el.value) || 0 })
-    );
-    bindChange("dash-speed-auto-toggle", (el) =>
-      global.DashPrefs.update({ speedAutoProbe: el.checked })
-    );
-    bindChange("dash-theme-select", (el) => global.DashPrefs.update({ theme: el.value }));
-    bindChange("dash-accent-select", (el) => global.DashPrefs.update({ accent: el.value }));
-    bindChange("dash-reduce-motion-toggle", (el) =>
-      global.DashPrefs.update({ reduceMotion: el.checked })
-    );
   }
 
   function wireDesktopWidgetEvents() {
@@ -803,13 +542,12 @@
   }
 
   function focusAddShortcutForm() {
-    if (typeof navigateHook === "function") {
-      navigateHook("dashboard", "dash-sec-shortcuts");
-    }
-    requestAnimationFrame(() => {
+    const backdrop = document.getElementById("add-shortcut-modal-backdrop");
+    if (backdrop) {
+      backdrop.hidden = false;
       const inp = document.getElementById("sc-name-input");
       if (inp) inp.focus();
-    });
+    }
   }
 
   function syncAll() {
@@ -822,7 +560,7 @@
     renderSystemSection(prefs);
     renderBatterySection(bat, prefs);
     renderNetworkSection(net, prefs);
-    renderHomeAndShortcutsSections(prefs);
+    syncDesktopWidgetStatus(prefs);
   }
 
   function init({ onNavigate } = {}) {

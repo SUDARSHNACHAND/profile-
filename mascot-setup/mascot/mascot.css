@@ -1,0 +1,12 @@
+.mc-root{position:fixed;right:16px;bottom:16px;width:min(230px,56vw);z-index:5;pointer-events:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.mc{display:grid;gap:8px;padding:12px;border-radius:18px;color:#fff;background:rgb(14 12 30/.8);backdrop-filter:blur(14px);border:1px solid rgb(255 255 255/.14);box-shadow:0 12px 32px rgb(0 0 0/.35)}
+.mc-say{margin:0;font-size:12px;line-height:1.35;color:#d9d6e8}
+.mc-say b{display:block;font-size:14px;color:#6ee787}
+.mc-art{height:120px;display:grid;place-items:end center}
+.mc-art img{max-width:100%;max-height:100%;image-rendering:pixelated;animation:mc-bob 2.4s ease-in-out infinite}
+.mc-art.pop img{animation:mc-pop .45s cubic-bezier(.34,1.56,.64,1),mc-bob 2.4s .45s ease-in-out infinite}
+.mc-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:8px;border-top:1px solid rgb(255 255 255/.12);font-size:11px;color:#d9d6e8}
+.mc-bar b{font-size:12px;color:#6ee787}
+@keyframes mc-bob{50%{transform:translateY(-3px)}}
+@keyframes mc-pop{from{transform:scale(.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.mc-art img{animation:none!important}}

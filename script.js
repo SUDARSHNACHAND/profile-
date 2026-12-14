@@ -242,6 +242,9 @@
     if (!activitiesOverlay.hidden) {
       toggleActivities(false);
     }
+    if (window.VolumeControl) {
+      window.VolumeControl.togglePopover(false);
+    }
     toggleCalendarPopover();
   });
 
@@ -279,15 +282,50 @@
     if (appDashboardBtn) appDashboardBtn.classList.toggle("is-active", dashOpen);
   }
 
-  function restoreTerminal() {
+  let pendingBootVentEnter = true;
+
+  function showTerminalNow() {
+    const wasTerminalVisible =
+      !terminalWindow.hidden &&
+      (!dashboardPanel || dashboardPanel.hidden) &&
+      (!window.LockScreenManager || !window.LockScreenManager.isLocked());
     if (dashboardPanel) dashboardPanel.hidden = true;
     terminalWindow.hidden = false;
     if (desktopShortcutsEl) desktopShortcutsEl.classList.remove("is-revealing");
     syncTopNavActive();
     focusTerminal();
+    if (
+      !wasTerminalVisible &&
+      window.PaperPlaneNotify &&
+      typeof window.PaperPlaneNotify.triggerForTerminal === "function"
+    ) {
+      window.PaperPlaneNotify.triggerForTerminal();
+    }
   }
 
-  function minimizeOrCloseTerminal(_closed) {
+  function restoreTerminal({ immediate = false } = {}) {
+    const alreadyOpen =
+      !terminalWindow.hidden &&
+      (!dashboardPanel || dashboardPanel.hidden) &&
+      (!window.LockScreenManager || !window.LockScreenManager.isLocked());
+    if (alreadyOpen || immediate || !window.AmongUsVent) {
+      showTerminalNow();
+      return;
+    }
+
+    if (dashboardPanel) dashboardPanel.hidden = true;
+    terminalWindow.hidden = true;
+    syncTopNavActive();
+    if (window.HomeCustomizer && typeof window.HomeCustomizer.render === "function") {
+      window.HomeCustomizer.render();
+    }
+    window.AmongUsVent.playEnter({
+      onOpenTerminal: showTerminalNow,
+    });
+  }
+
+  function minimizeOrCloseTerminal(_closed, { playVentExit = true } = {}) {
+    const wasTermOpen = !terminalWindow.hidden;
     if (typeof window.dismiss === "function") window.dismiss();
     if (dashboardPanel) dashboardPanel.hidden = true;
     terminalWindow.hidden = true;
@@ -298,12 +336,18 @@
     }
     syncTopNavActive();
     if (window.HomeCustomizer && typeof window.HomeCustomizer.render === "function") {
-      requestAnimationFrame(() => window.HomeCustomizer.render());
+      window.HomeCustomizer.render();
+    }
+    if (wasTermOpen && playVentExit && window.AmongUsVent) {
+      window.AmongUsVent.playExit();
+    } else if (window.AmongUsVent) {
+      window.AmongUsVent.cancel();
     }
   }
 
   function openDashboard(sectionId = "all") {
     if (typeof window.dismiss === "function") window.dismiss();
+    if (window.AmongUsVent) window.AmongUsVent.cancel();
     toggleCalendarPopover(false);
     if (!activitiesOverlay.hidden) toggleActivities(false);
     if (dashboardPanel) dashboardPanel.hidden = false;
@@ -315,9 +359,19 @@
   }
 
   function closeDashboard() {
+    const wasDashOpen = Boolean(dashboardPanel && !dashboardPanel.hidden);
     if (dashboardPanel) dashboardPanel.hidden = true;
     syncTopNavActive();
-    if (!terminalWindow.hidden) focusTerminal();
+    if (!terminalWindow.hidden) {
+      focusTerminal();
+      if (
+        wasDashOpen &&
+        window.PaperPlaneNotify &&
+        typeof window.PaperPlaneNotify.triggerForTerminal === "function"
+      ) {
+        window.PaperPlaneNotify.triggerForTerminal();
+      }
+    }
   }
 
   appTerminalBtn.addEventListener("click", () => {
@@ -749,8 +803,16 @@
         window.LockScreenManager.unlock();
         return;
       }
+      const addModal = document.getElementById("add-shortcut-modal-backdrop");
+      if (addModal && !addModal.hidden) {
+        addModal.hidden = true;
+        return;
+      }
       if (!exitModalBackdrop.hidden) {
         closeExitModal();
+      } else if (window.VolumeControl && window.VolumeControl.isOpen()) {
+        window.VolumeControl.togglePopover(false);
+        focusTerminal();
       } else if (!calendarPopover.hidden) {
         toggleCalendarPopover(false);
         focusTerminal();
@@ -1659,13 +1721,35 @@
   // Initialize Smart Device Dashboard Modules
   if (window.BatteryMonitor) window.BatteryMonitor.init();
   if (window.NetworkMonitor) window.NetworkMonitor.init();
+  if (window.VolumeControl) {
+    window.VolumeControl.init({
+      onOpenPopover: () => {
+        toggleCalendarPopover(false);
+        if (!activitiesOverlay.hidden) toggleActivities(false);
+      },
+    });
+  }
   if (window.WallpaperManager) window.WallpaperManager.init();
+  if (window.AmongUsVent) window.AmongUsVent.init();
   if (window.LockScreenManager) {
     window.LockScreenManager.init({
       onPowerOff: openExitModal,
       onUnlock: () => {
         syncTopNavActive();
+        if (pendingBootVentEnter) {
+          pendingBootVentEnter = false;
+          restoreTerminal();
+          return;
+        }
         focusTerminal();
+        if (
+          !terminalWindow.hidden &&
+          (!dashboardPanel || dashboardPanel.hidden) &&
+          window.PaperPlaneNotify &&
+          typeof window.PaperPlaneNotify.triggerForTerminal === "function"
+        ) {
+          window.PaperPlaneNotify.triggerForTerminal();
+        }
       },
     });
   }

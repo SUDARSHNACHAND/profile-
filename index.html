@@ -14,6 +14,7 @@
   />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="paper-plane-notify.css" />
+  <link rel="stylesheet" href="mascot-setup/mascot/mascot.css" />
 </head>
 <body>
   <div id="os-shell" class="os-shell">
@@ -171,12 +172,22 @@
               <path d="M6.4 8V5.9C6.4 4.46 7.56 3.3 9 3.3C10.44 3.3 11.6 4.46 11.6 5.9V8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
             </svg>
           </button>
-          <span class="tray-icon" title="Audio: Output Ready" aria-hidden="true">
-            <svg viewBox="0 0 18 18" width="13" height="13" fill="none">
-              <path d="M3.5 7.2H6.3L9.8 4.2V13.8L6.3 10.8H3.5V7.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-              <path d="M12.3 6.7C13.3 7.9 13.3 10.1 12.3 11.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          <button
+            id="panel-volume-btn"
+            class="top-bar-btn tray-icon tray-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="volume-popover"
+            title="Volume: 80%"
+            aria-label="Volume Control"
+          >
+            <svg viewBox="0 0 18 18" width="13.5" height="13.5" fill="none" aria-hidden="true">
+              <path d="M3.2 7.2H5.9L9.4 4.1V13.9L5.9 10.8H3.2V7.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+              <path class="vol-wave-1" d="M11.6 6.8C12.5 7.9 12.5 10.1 11.6 11.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              <path class="vol-wave-2" d="M13.8 4.9C15.4 6.9 15.4 11.1 13.8 13.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              <path class="vol-mute-cross" d="M11.6 6.8L15.4 11.2M15.4 6.8L11.6 11.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="display: none" />
             </svg>
-          </span>
+          </button>
         </div>
 
         <button
@@ -193,6 +204,39 @@
         </button>
       </div>
     </header>
+
+    <!-- Audio Volume Control Popover -->
+    <section
+      id="volume-popover"
+      class="volume-popover glass-modal-window"
+      role="dialog"
+      aria-label="Audio output volume control"
+      hidden
+    >
+      <div class="vol-header">
+        <span class="vol-title">Sound Volume</span>
+        <span id="vol-level-badge" class="dw-tag">High</span>
+        <strong id="vol-percent-text" class="vol-percent">80%</strong>
+      </div>
+      <div class="vol-slider-row">
+        <button id="vol-dec-btn" class="vol-step-btn" type="button" aria-label="Decrease volume">−</button>
+        <input
+          id="vol-slider"
+          class="vol-slider"
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value="80"
+          aria-label="Master sound level"
+        />
+        <button id="vol-inc-btn" class="vol-step-btn" type="button" aria-label="Increase volume">+</button>
+      </div>
+      <div class="vol-actions-row">
+        <button id="vol-mute-btn" class="dash-btn dash-btn-sm" type="button" aria-pressed="false">Mute</button>
+        <button id="vol-test-btn" class="dash-btn dash-btn-sm dash-btn-accent" type="button">Test Sound</button>
+      </div>
+    </section>
 
     <!-- Live Calendar / System Clock Popover -->
     <section
@@ -238,6 +282,9 @@
           <div id="desktop-grid-overlay" class="desktop-grid-overlay" hidden aria-hidden="true"></div>
           <div id="desktop-shortcuts" class="desktop-shortcuts" aria-label="Desktop applications"></div>
         </div>
+
+        <!-- Dynamic Time & Device-State Pixel Mascot -->
+        <aside id="desktop-mascot" class="desktop-mascot" aria-label="Desktop companion mascot"></aside>
       </div>
 
       <aside id="desktop-widgets" class="desktop-widgets" aria-label="Device status widgets"></aside>
@@ -248,6 +295,7 @@
         class="terminal-window is-maximized"
         role="application"
         aria-label="Linux Terminal"
+        hidden
       >
         <div class="window-titlebar">
           <div class="window-titlebar-spacer" aria-hidden="true"></div>
@@ -476,14 +524,13 @@
       </div>
     </div>
 
-    <!-- Ubuntu-Inspired Simulated Lock Screen Overlay -->
+    <!-- Ubuntu-Inspired Simulated Lock Screen Overlay (Initial Landing View) -->
     <section
       id="lockscreen-overlay"
       class="lockscreen-overlay"
       role="dialog"
       aria-modal="true"
       aria-label="Linux Lock Screen Preview"
-      hidden
     >
       <img
         id="lockscreen-wallpaper-img"
@@ -524,42 +571,18 @@
         <div id="lockscreen-clock" class="lockscreen-clock">14:12</div>
         <div id="lockscreen-date" class="lockscreen-date">Monday December 14</div>
 
-        <button
-          id="lockscreen-avatar-btn"
-          class="lockscreen-avatar-btn"
-          type="button"
-          aria-haspopup="menu"
-          title="Right-click or click to change profile or lock screen photo"
-        >
+        <div id="lockscreen-avatar-wrap" class="lockscreen-avatar-wrap">
           <img
             id="lockscreen-avatar-img"
             class="lockscreen-avatar-img"
             src="wallpaper%20linux/professional%20dp.jpeg"
             alt="Sudarshna Chand profile photo"
           />
-          <span class="lockscreen-avatar-badge" aria-hidden="true">Edit</span>
-        </button>
+        </div>
 
         <div class="lockscreen-welcome">Welcome</div>
         <button id="lockscreen-login-btn" class="lockscreen-login-btn" type="button">Log In</button>
-        <p class="lockscreen-hint">Right-click profile photo to choose an image via Wallpaper App</p>
       </div>
-
-      <div id="lockscreen-profile-menu" class="lockscreen-profile-menu" role="menu" hidden>
-        <button type="button" class="ls-menu-item" role="menuitem" data-profile-action="wallpaper-app">
-          Choose Image via Wallpaper App
-        </button>
-        <button type="button" class="ls-menu-item" role="menuitem" data-profile-action="lock-bg">
-          Change Lock Screen Wallpaper...
-        </button>
-        <button type="button" class="ls-menu-item" role="menuitem" data-profile-action="upload">
-          Upload Custom Profile Photo...
-        </button>
-        <button type="button" class="ls-menu-item" role="menuitem" data-profile-action="reset">
-          Reset Default Portrait
-        </button>
-      </div>
-      <input id="lockscreen-file-input" type="file" accept="image/*" hidden />
 
       <div class="lockscreen-bottom-right" aria-label="Lock screen actions">
         <button
@@ -665,6 +688,48 @@
       </div>
     </div>
 
+    <!-- Add Website Shortcut Modal (from Home Edit Bar) -->
+    <div
+      id="add-shortcut-modal-backdrop"
+      class="wp-confirm-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="add-sc-modal-title"
+      hidden
+    >
+      <div class="wp-confirm-card glass-modal-window">
+        <div class="dw-head">
+          <h3 id="add-sc-modal-title" class="wp-confirm-heading">Add App Shortcut</h3>
+          <button id="add-sc-close-btn" class="wp-close-btn" type="button" aria-label="Close">✕</button>
+        </div>
+        <form id="home-add-shortcut-form" class="add-sc-form">
+          <label class="dash-field">
+            <span>App Name</span>
+            <input type="text" id="sc-name-input" placeholder="App name" maxlength="28" required />
+          </label>
+          <label class="dash-field">
+            <span>Website URL</span>
+            <input type="url" id="sc-url-input" placeholder="https://example.com" maxlength="400" required />
+          </label>
+          <div class="dash-form-row">
+            <label class="dash-field">
+              <span>Short Badge</span>
+              <input type="text" id="sc-badge-input" placeholder="DOC" maxlength="3" />
+            </label>
+            <label class="dash-field">
+              <span>Tile Color</span>
+              <input type="color" id="sc-color-input" value="#16a34a" aria-label="Shortcut badge color" />
+            </label>
+          </div>
+          <div id="dash-shortcut-msg" class="dash-footnote" aria-live="polite"></div>
+          <div class="wp-confirm-actions">
+            <button id="add-sc-cancel-btn" class="wp-btn" type="button">Cancel</button>
+            <button type="submit" class="wp-btn wp-btn-primary">Add to Home</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <!-- Wallpaper Action Notification Toast -->
     <div id="wp-toast" class="wp-toast" role="status" aria-live="polite" hidden></div>
   </div>
@@ -695,10 +760,13 @@
   <script src="modules/prefs-store.js"></script>
   <script src="modules/battery-monitor.js"></script>
   <script src="modules/network-monitor.js"></script>
+  <script src="modules/volume-control.js"></script>
   <script src="modules/wallpaper-manager.js"></script>
   <script src="modules/lockscreen.js"></script>
+  <script src="modules/amongus-vent.js"></script>
   <script src="modules/home-customizer.js"></script>
   <script src="modules/device-dashboard.js"></script>
   <script src="script.js"></script>
+  <script type="module" src="modules/mascot-dock.js"></script>
 </body>
 </html>

@@ -2348,8 +2348,14 @@ body {
 
 .dash-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+}
+
+@media (max-width: 820px) {
+  .dash-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .dash-card {
@@ -3022,9 +3028,121 @@ body {
   outline: none;
 }
 
+#panel-volume-btn.is-muted {
+  color: var(--accent-red);
+}
+
 :root[data-theme="light"] .tray-btn:hover,
 :root[data-theme="light"] .tray-btn:focus-visible {
   background: rgba(15, 23, 42, 0.1);
+}
+
+/* Volume Control Glass Popover */
+.volume-popover {
+  position: fixed;
+  top: calc(var(--top-bar-height) + 8px);
+  right: 14px;
+  z-index: 65;
+  width: min(290px, calc(100vw - 24px));
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--glass-outer-bg);
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-family: var(--font-sans);
+  animation: popover-drop 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vol-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vol-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.vol-percent {
+  margin-left: auto;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.vol-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vol-step-btn {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  border: 1px solid var(--glass-inner-border);
+  background: var(--glass-tile-bg);
+  color: var(--text-main);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vol-step-btn:hover,
+.vol-step-btn:focus-visible {
+  border-color: rgba(56, 189, 248, 0.65);
+  outline: none;
+}
+
+.vol-slider {
+  flex: 1;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+
+.vol-actions-row {
+  display: flex;
+  gap: 8px;
+}
+
+.vol-actions-row .dash-btn {
+  flex: 1;
+}
+
+.add-sc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.add-sc-form input[type="text"],
+.add-sc-form input[type="url"] {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--glass-inner-border);
+  background: var(--glass-tile-bg);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+:root[data-theme="light"] .add-sc-form input[type="text"],
+:root[data-theme="light"] .add-sc-form input[type="url"] {
+  background: #ffffff;
 }
 
 /* ===========================
@@ -3139,51 +3257,24 @@ body {
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
 }
 
-.lockscreen-avatar-btn {
+.lockscreen-avatar-wrap {
   position: relative;
-  width: 132px;
-  height: 132px;
+  width: 136px;
+  height: 136px;
   padding: 0;
   border-radius: 50%;
-  border: 3px solid rgba(255, 255, 255, 0.78);
+  border: 3px solid rgba(255, 255, 255, 0.82);
   background: rgba(15, 23, 42, 0.55);
   overflow: hidden;
-  cursor: pointer;
   box-shadow: 0 20px 44px rgba(0, 0, 0, 0.52);
-  transition: transform 0.2s ease, border-color 0.2s ease;
-}
-
-.lockscreen-avatar-btn:hover,
-.lockscreen-avatar-btn:focus-visible {
-  transform: scale(1.03);
-  border-color: #ffffff;
-  outline: none;
 }
 
 .lockscreen-avatar-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 18%;
   display: block;
-}
-
-.lockscreen-avatar-badge {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 4px 0 6px;
-  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.78));
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 600;
-  opacity: 0;
-  transition: opacity 0.16s ease;
-}
-
-.lockscreen-avatar-btn:hover .lockscreen-avatar-badge,
-.lockscreen-avatar-btn:focus-visible .lockscreen-avatar-badge {
-  opacity: 1;
 }
 
 .lockscreen-welcome {
@@ -3852,4 +3943,191 @@ body {
   font-size: 13px;
   font-weight: 500;
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+}
+
+/* ===========================
+   Among Us Terminal Vent Fun Action
+   =========================== */
+.amongus-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 48;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.amongus-vent-mask {
+  position: fixed;
+  width: 68px;
+  height: 58px;
+  z-index: 49;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 56%, rgba(8, 12, 22, 0.86) 38%, rgba(8, 12, 22, 0.15) 75%, transparent 100%);
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65));
+  will-change: transform, opacity;
+}
+
+.amongus-vent-img {
+  width: 66px;
+  height: 54px;
+  object-fit: contain;
+  display: block;
+}
+
+.amongus-walker {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 60px;
+  height: 62px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.58));
+  will-change: transform, opacity;
+}
+
+.amongus-walker-img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  display: block;
+}
+
+.amongus-shadow {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.08) 78%, transparent 100%);
+  z-index: 48;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.amongus-dust {
+  position: fixed;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(226, 232, 240, 0.72) 0%, rgba(226, 232, 240, 0) 75%);
+  z-index: 48;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* ===========================
+   Desktop Companion Mascot (Glassmorphism Theme Override)
+   =========================== */
+.desktop-mascot.mc-root {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: min(238px, 46%);
+  z-index: 4;
+  pointer-events: auto;
+  font-family: var(--font-sans);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.desktop-stage.is-edit-mode .desktop-mascot.mc-root {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.desktop-mascot .mc {
+  gap: 8px;
+  padding: 13px 14px;
+  border-radius: 20px;
+  color: var(--text-main);
+  background: var(--glass-outer-bg);
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.desktop-mascot .mc-say {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.38;
+}
+
+.desktop-mascot .mc-say b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 1px;
+}
+
+.desktop-mascot .mc-art {
+  height: 112px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--glass-tile-bg);
+  border: 1px solid var(--glass-inner-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.desktop-mascot .mc-art img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 94px;
+  object-fit: contain;
+}
+
+.desktop-mascot .mc-bar {
+  padding-top: 8px;
+  border-top: 1px solid var(--glass-inner-border);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.desktop-mascot .mc-bar b {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--glass-bar-accent);
+}
+
+@media (max-width: 760px) {
+  .desktop-stage {
+    overflow-y: auto;
+    justify-content: flex-start;
+  }
+
+  .desktop-canvas {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  .desktop-mascot.mc-root {
+    position: static;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    max-width: 300px;
+    margin: 10px auto 6px;
+    flex-shrink: 0;
+  }
+
+  .desktop-mascot .mc-art {
+    height: 94px;
+  }
+
+  .desktop-mascot .mc-art img {
+    max-height: 76px;
+  }
 }

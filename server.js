@@ -858,6 +858,22 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (
+    relPath.startsWith("fun action/") &&
+    /\.(png|jpe?g|gif|svg|webp)$/i.test(relPath)
+  ) {
+    serveSubdirAsset("fun action");
+    return;
+  }
+
+  if (
+    relPath.startsWith("mascot-setup/") &&
+    /\.(png|jpe?g|svg|css|js)$/i.test(relPath)
+  ) {
+    serveSubdirAsset("mascot-setup");
+    return;
+  }
+
   sendText(res, 404, "Not found");
 });
 

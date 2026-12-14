@@ -228,18 +228,18 @@
     caret.setAttribute("aria-hidden", "true");
 
     for (let i = 0; i < lineRefs.length; i++) {
-      if (runId !== activeRunId) return false;
+      if (runId !== activeRunId || !isTerminalOpenAndVisible()) return false;
       const item = lineRefs[i];
       item.promptSpan.style.opacity = "";
       item.cmdSpan.textContent = "";
       item.li.appendChild(caret);
 
       for (let c = 0; c < item.text.length; c++) {
-        if (runId !== activeRunId) return false;
+        if (runId !== activeRunId || !isTerminalOpenAndVisible()) return false;
         item.cmdSpan.textContent += item.text[c];
         const jitter = baseDelay * (0.65 + Math.random() * 0.7);
         const ok = await waitCancelable(jitter, runId);
-        if (!ok) return false;
+        if (!ok || !isTerminalOpenAndVisible()) return false;
       }
 
       if (i < lineRefs.length - 1) {
@@ -277,7 +277,26 @@
     };
   }
 
+  function isTerminalOpenAndVisible() {
+    const term = document.getElementById("terminal-window");
+    const dash = document.getElementById("dashboard-panel");
+    const lock = document.getElementById("lockscreen-overlay");
+    const wp = document.getElementById("wp-modal-backdrop");
+    const appModal = document.getElementById("home-app-modal-backdrop");
+    return Boolean(
+      term &&
+      !term.hidden &&
+      (!dash || dash.hidden) &&
+      (!lock || lock.hidden) &&
+      (!wp || wp.hidden) &&
+      (!appModal || appModal.hidden)
+    );
+  }
+
   async function notify(configOverrides = {}) {
+    if (!isTerminalOpenAndVisible()) {
+      return;
+    }
     dismissedManually = false;
     ensureDom();
     cancelActiveTimeline();
@@ -355,7 +374,10 @@
     } catch (_err) {
       return;
     }
-    if (runId !== activeRunId) return;
+    if (runId !== activeRunId || !isTerminalOpenAndVisible()) {
+      cancelActiveTimeline();
+      return;
+    }
 
     // Step 2: Plane disappears, note unfolds in 3D with perspective(800px) & fading creases
     planeEl.hidden = true;
@@ -401,7 +423,11 @@
     } catch (_err) {
       return;
     }
-    if (runId !== activeRunId) return;
+    if (runId !== activeRunId || !isTerminalOpenAndVisible()) {
+      cancelActiveTimeline();
+      if (noteEl) noteEl.hidden = true;
+      return;
+    }
 
     activeUnfoldAnim = null;
     noteEl.style.transform = "";
@@ -409,6 +435,22 @@
 
     // Step 3: Type commands character-by-character
     await typeCommands(lineRefs, cfg.speed, runId);
+  }
+
+  function triggerForTerminal(configOverrides = {}) {
+    if (!isTerminalOpenAndVisible()) return;
+    dismissedManually = false;
+    const cfg = resolveConfig(configOverrides);
+    if (cfg.showOnce && wasShownThisSession()) {
+      return;
+    }
+    cancelActiveTimeline();
+    const delay = clamp(Number(cfg.startDelayMs) || 0, 0, 10000);
+    scheduleTimeout(() => {
+      if (!dismissedManually && isTerminalOpenAndVisible()) {
+        notify(cfg);
+      }
+    }, delay);
   }
 
   async function autoStartOnLoad() {
@@ -421,21 +463,11 @@
       } catch (_err) {}
     }
 
-    if (dismissedManually) {
+    if (dismissedManually || !isTerminalOpenAndVisible()) {
       return;
     }
 
-    const cfg = resolveConfig();
-    if (cfg.showOnce && wasShownThisSession()) {
-      return;
-    }
-
-    const delay = clamp(Number(cfg.startDelayMs) || 0, 0, 10000);
-    scheduleTimeout(() => {
-      if (!dismissedManually) {
-        notify(cfg);
-      }
-    }, delay);
+    triggerForTerminal();
   }
 
   if (document.readyState === "complete") {
@@ -449,5 +481,7 @@
   global.PaperPlaneNotify = {
     notify,
     dismiss,
+    triggerForTerminal,
+    isTerminalOpen: isTerminalOpenAndVisible,
   };
 })(window);
