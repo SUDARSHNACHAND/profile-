@@ -27,6 +27,7 @@
   let planeEl = null;
 
   let activeRunId = 0;
+  let dismissedManually = false;
   let activePlaneAnim = null;
   let activeUnfoldAnim = null;
   const activeTimers = new Set();
@@ -182,6 +183,7 @@
   }
 
   function dismiss() {
+    dismissedManually = true;
     cancelActiveTimeline();
     if (noteEl) {
       noteEl.hidden = true;
@@ -276,6 +278,7 @@
   }
 
   async function notify(configOverrides = {}) {
+    dismissedManually = false;
     ensureDom();
     cancelActiveTimeline();
 
@@ -418,6 +421,10 @@
       } catch (_err) {}
     }
 
+    if (dismissedManually) {
+      return;
+    }
+
     const cfg = resolveConfig();
     if (cfg.showOnce && wasShownThisSession()) {
       return;
@@ -425,7 +432,9 @@
 
     const delay = clamp(Number(cfg.startDelayMs) || 0, 0, 10000);
     scheduleTimeout(() => {
-      notify(cfg);
+      if (!dismissedManually) {
+        notify(cfg);
+      }
     }, delay);
   }
 

@@ -837,11 +837,24 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (/^modules\/[A-Za-z0-9_-]+\.js$/i.test(relPath)) {
+    serveSubdirAsset("modules");
+    return;
+  }
+
   if (
     relPath.startsWith("home contact/") &&
     /\.(png|jpe?g|svg|html)$/i.test(relPath)
   ) {
     serveSubdirAsset("home contact");
+    return;
+  }
+
+  if (
+    relPath.startsWith("wallpaper linux/") &&
+    /\.(png|jpe?g|svg)$/i.test(relPath)
+  ) {
+    serveSubdirAsset("wallpaper linux");
     return;
   }
 

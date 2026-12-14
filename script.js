@@ -78,17 +78,12 @@
 
   const activitiesBtn = document.getElementById("activities-btn");
   const activitiesOverlay = document.getElementById("activities-overlay");
+  const panelLockBtn = document.getElementById("panel-lock-btn");
   const activitiesCard = document.getElementById("activities-card");
   const appTerminalBtn = document.getElementById("app-terminal-btn");
   const appDesktopBtn = document.getElementById("app-desktop-btn");
-  const desktopTerminalLaunch = document.getElementById("desktop-terminal-launch");
-  const desktopLinkedinLaunch = document.getElementById("desktop-linkedin-launch");
-  const desktopFacebookLaunch = document.getElementById("desktop-facebook-launch");
-  const desktopGithubLaunch = document.getElementById("desktop-github-launch");
-  const desktopEmailLaunch = document.getElementById("desktop-email-launch");
-  const desktopInstagramLaunch = document.getElementById("desktop-instagram-launch");
-  const desktopSnapchatLaunch = document.getElementById("desktop-snapchat-launch");
-  const desktopXLaunch = document.getElementById("desktop-x-launch");
+  const appDashboardBtn = document.getElementById("app-dashboard-btn");
+  const dashboardPanel = document.getElementById("dashboard-panel");
 
   const homeAppModalBackdrop = document.getElementById("home-app-modal-backdrop");
   const homeAppWindow = document.getElementById("home-app-window");
@@ -273,36 +268,63 @@
   // ===========================
   // Window Controls
   // ===========================
-  const desktopShortcutsEl = document.querySelector(".desktop-shortcuts");
+  const desktopShortcutsEl = document.getElementById("desktop-shortcuts");
+
+  function syncTopNavActive() {
+    const dashOpen = Boolean(dashboardPanel && !dashboardPanel.hidden);
+    const termOpen = !dashOpen && !terminalWindow.hidden;
+    const homeOpen = !dashOpen && terminalWindow.hidden;
+    appTerminalBtn.classList.toggle("is-active", termOpen);
+    if (appDesktopBtn) appDesktopBtn.classList.toggle("is-active", homeOpen);
+    if (appDashboardBtn) appDashboardBtn.classList.toggle("is-active", dashOpen);
+  }
 
   function restoreTerminal() {
+    if (dashboardPanel) dashboardPanel.hidden = true;
     terminalWindow.hidden = false;
     if (desktopShortcutsEl) desktopShortcutsEl.classList.remove("is-revealing");
-    appTerminalBtn.classList.add("is-active");
-    if (appDesktopBtn) appDesktopBtn.classList.remove("is-active");
+    syncTopNavActive();
     focusTerminal();
   }
 
-  function minimizeOrCloseTerminal(closed) {
+  function minimizeOrCloseTerminal(_closed) {
+    if (typeof window.dismiss === "function") window.dismiss();
+    if (dashboardPanel) dashboardPanel.hidden = true;
     terminalWindow.hidden = true;
     if (desktopShortcutsEl) {
       desktopShortcutsEl.classList.remove("is-revealing");
       void desktopShortcutsEl.offsetWidth;
       desktopShortcutsEl.classList.add("is-revealing");
     }
-    if (closed || appDesktopBtn) {
-      appTerminalBtn.classList.remove("is-active");
+    syncTopNavActive();
+    if (window.HomeCustomizer && typeof window.HomeCustomizer.render === "function") {
+      requestAnimationFrame(() => window.HomeCustomizer.render());
     }
-    if (appDesktopBtn) {
-      appDesktopBtn.classList.add("is-active");
+  }
+
+  function openDashboard(sectionId = "all") {
+    if (typeof window.dismiss === "function") window.dismiss();
+    toggleCalendarPopover(false);
+    if (!activitiesOverlay.hidden) toggleActivities(false);
+    if (dashboardPanel) dashboardPanel.hidden = false;
+    syncTopNavActive();
+    if (window.DeviceDashboard) {
+      window.DeviceDashboard.syncAll();
+      if (sectionId) window.DeviceDashboard.jumpToSection(sectionId);
     }
+  }
+
+  function closeDashboard() {
+    if (dashboardPanel) dashboardPanel.hidden = true;
+    syncTopNavActive();
+    if (!terminalWindow.hidden) focusTerminal();
   }
 
   appTerminalBtn.addEventListener("click", () => {
     if (!activitiesOverlay.hidden) {
       toggleActivities(false);
     }
-    if (terminalWindow.hidden) {
+    if (terminalWindow.hidden || (dashboardPanel && !dashboardPanel.hidden)) {
       restoreTerminal();
     } else {
       focusTerminal();
@@ -315,7 +337,7 @@
       if (!activitiesOverlay.hidden) {
         toggleActivities(false);
       }
-      if (!terminalWindow.hidden) {
+      if ((dashboardPanel && !dashboardPanel.hidden) || !terminalWindow.hidden) {
         minimizeOrCloseTerminal(false);
       } else {
         restoreTerminal();
@@ -323,7 +345,16 @@
     });
   }
 
-  desktopTerminalLaunch.addEventListener("click", restoreTerminal);
+  if (appDashboardBtn) {
+    appDashboardBtn.addEventListener("click", () => {
+      if (dashboardPanel && !dashboardPanel.hidden) {
+        closeDashboard();
+      } else {
+        openDashboard("all");
+      }
+    });
+  }
+
   winMinimizeBtn.addEventListener("click", () => minimizeOrCloseTerminal(false));
   winCloseBtn.addEventListener("click", () => minimizeOrCloseTerminal(true));
   winMaximizeBtn.addEventListener("click", () => {
@@ -579,41 +610,45 @@
     });
   }
 
-  if (desktopLinkedinLaunch) {
-    desktopLinkedinLaunch.addEventListener("click", () =>
-      openHomeAppModal("linkedin", desktopLinkedinLaunch)
-    );
-  }
-  if (desktopGithubLaunch) {
-    desktopGithubLaunch.addEventListener("click", () =>
-      openHomeAppModal("github", desktopGithubLaunch)
-    );
-  }
-  if (desktopInstagramLaunch) {
-    desktopInstagramLaunch.addEventListener("click", () =>
-      openHomeAppModal("instagram", desktopInstagramLaunch)
-    );
-  }
-  if (desktopSnapchatLaunch) {
-    desktopSnapchatLaunch.addEventListener("click", () =>
-      openHomeAppModal("snapchat", desktopSnapchatLaunch)
-    );
-  }
-  if (desktopFacebookLaunch) {
-    desktopFacebookLaunch.addEventListener("click", () => {
-      track("command", "desktop_open:facebook");
+  if (panelLockBtn) {
+    panelLockBtn.addEventListener("click", () => {
+      toggleCalendarPopover(false);
+      if (!activitiesOverlay.hidden) toggleActivities(false);
+      if (window.LockScreenManager) window.LockScreenManager.lock();
     });
   }
-  if (desktopXLaunch) {
-    desktopXLaunch.addEventListener("click", () => {
-      track("command", "desktop_open:x");
-    });
-  }
-  if (desktopEmailLaunch) {
-    desktopEmailLaunch.addEventListener("click", () => {
+
+  function handleShortcutLaunch(item, el) {
+    if (!item) return false;
+    if (item.actionType === "builtin") {
+      if (item.actionTarget === "terminal") {
+        restoreTerminal();
+        return true;
+      }
+      if (item.actionTarget === "wallpaper") {
+        if (window.WallpaperManager) {
+          window.WallpaperManager.open({ initialDestination: "both" });
+        }
+        return true;
+      }
+      if (HOME_APPS[item.actionTarget]) {
+        openHomeAppModal(item.actionTarget, el);
+        return true;
+      }
+      return false;
+    }
+
+    if (item.builtinKey === "email") {
       track("command", "desktop_open:email");
       showEmailToast();
-    });
+      return false;
+    }
+    if (item.builtinKey === "facebook" || item.builtinKey === "x") {
+      track("command", `desktop_open:${item.builtinKey}`);
+      return false;
+    }
+    track("command", `desktop_open:${item.label.slice(0, 24)}`);
+    return false;
   }
 
   if (emailCopyBtn) {
@@ -706,6 +741,14 @@
       }
     }
     if (e.key === "Escape") {
+      if (window.WallpaperManager && window.WallpaperManager.isOpen()) {
+        window.WallpaperManager.close();
+        return;
+      }
+      if (window.LockScreenManager && window.LockScreenManager.isLocked()) {
+        window.LockScreenManager.unlock();
+        return;
+      }
       if (!exitModalBackdrop.hidden) {
         closeExitModal();
       } else if (!calendarPopover.hidden) {
@@ -713,6 +756,10 @@
         focusTerminal();
       } else if (!activitiesOverlay.hidden) {
         toggleActivities(false);
+      } else if (dashboardPanel && !dashboardPanel.hidden) {
+        closeDashboard();
+      } else if (window.HomeCustomizer && window.HomeCustomizer.isEditMode()) {
+        window.HomeCustomizer.setEditMode(false);
       } else if (isSudoPinMode && !isVerifyingPin) {
         appendPinLine(`${terminalInput.value.replace(/./g, "•")}^C`);
         exitSudoPinMode(false);
@@ -726,9 +773,12 @@
   function focusTerminal() {
     if (
       !terminalWindow.hidden &&
+      (!dashboardPanel || dashboardPanel.hidden) &&
       exitModalBackdrop.hidden &&
       poweroffScreen.hidden &&
-      (!homeAppModalBackdrop || homeAppModalBackdrop.hidden)
+      (!homeAppModalBackdrop || homeAppModalBackdrop.hidden) &&
+      (!window.WallpaperManager || !window.WallpaperManager.isOpen()) &&
+      (!window.LockScreenManager || !window.LockScreenManager.isLocked())
     ) {
       terminalInput.focus({ preventScroll: true });
       syncCursorDisplay();
@@ -1271,6 +1321,116 @@
       return;
     }
 
+    if (trimmed === "help") {
+      track("command", "help");
+      const out = document.createElement("div");
+      out.className = "cmd-output custom-cmd-card";
+      out.textContent = [
+        "Commands: whoami | email | cat resume | execute | uname -a",
+        "Device  : dashboard | home | wallpaper | lock | battery | network | theme dark|light | clear",
+      ].join("\n");
+      appendHistoryEntry(rawInput, out, promptStatus);
+      updateRightStatusBadge(true);
+      terminalBody.scrollTop = terminalBody.scrollHeight;
+      return;
+    }
+
+    if (trimmed === "dashboard") {
+      track("command", "dashboard");
+      const out = document.createElement("div");
+      out.className = "cmd-output";
+      out.textContent = "Opening Linux Smart Device Dashboard...";
+      appendHistoryEntry(rawInput, out, promptStatus);
+      updateRightStatusBadge(true);
+      terminalBody.scrollTop = terminalBody.scrollHeight;
+      openDashboard("all");
+      return;
+    }
+
+    if (trimmed === "home") {
+      track("command", "home");
+      const out = document.createElement("div");
+      out.className = "cmd-output";
+      out.textContent = "Switching to customizable Home Desktop...";
+      appendHistoryEntry(rawInput, out, promptStatus);
+      updateRightStatusBadge(true);
+      showHomeDesktopCommand();
+      return;
+    }
+
+    if (trimmed === "wallpaper") {
+      track("command", "wallpaper");
+      const out = document.createElement("div");
+      out.className = "cmd-output";
+      out.textContent = "Opening Adaptive Cross-Device Wallpaper Manager...";
+      appendHistoryEntry(rawInput, out, promptStatus);
+      updateRightStatusBadge(true);
+      terminalBody.scrollTop = terminalBody.scrollHeight;
+      if (window.WallpaperManager) {
+        window.WallpaperManager.open({ initialDestination: "both" });
+      }
+      return;
+    }
+
+    if (trimmed === "lock") {
+      track("command", "lock");
+      const out = document.createElement("div");
+      out.className = "cmd-output";
+      out.textContent = "Locking Linux workstation session...";
+      appendHistoryEntry(rawInput, out, promptStatus);
+      updateRightStatusBadge(true);
+      terminalBody.scrollTop = terminalBody.scrollHeight;
+      if (window.LockScreenManager) {
+        window.LockScreenManager.lock();
+      }
+      return;
+    }
+
+    if (trimmed === "battery") {
+      track("command", "battery");
+      const b = window.BatteryMonitor ? window.BatteryMonitor.getState() : null;
+      const out = document.createElement("div");
+      out.className = "cmd-output custom-cmd-card";
+      out.textContent = b
+        ? `Battery : ${b.available ? `${b.levelPct}%` : "Unavailable"} | ${b.statusLabel} (${b.sourceLabel})`
+        : "Battery monitor module unavailable.";
+      appendHistoryEntry(rawInput, out, promptStatus);
+      updateRightStatusBadge(true);
+      terminalBody.scrollTop = terminalBody.scrollHeight;
+      return;
+    }
+
+    if (trimmed === "network") {
+      track("command", "network");
+      const n = window.NetworkMonitor ? window.NetworkMonitor.getState() : null;
+      const out = document.createElement("div");
+      out.className = "cmd-output custom-cmd-card";
+      if (n) {
+        const eff = n.info.effectiveType ? n.info.effectiveType.toUpperCase() : "Unavailable";
+        out.textContent = `Network : ${n.info.online ? "Online" : "Offline"} | Effective: ${eff} | Est. Speed: ↓ ${n.panel.downText} / ↑ ${n.panel.upText} (${n.panel.sourceText})`;
+      } else {
+        out.textContent = "Network monitor module unavailable.";
+      }
+      appendHistoryEntry(rawInput, out, promptStatus);
+      updateRightStatusBadge(true);
+      terminalBody.scrollTop = terminalBody.scrollHeight;
+      return;
+    }
+
+    if (/^theme\s+(dark|light)$/i.test(trimmed)) {
+      const nextTheme = trimmed.split(/\s+/)[1].toLowerCase();
+      if (window.DashPrefs) {
+        window.DashPrefs.update({ theme: nextTheme });
+      }
+      const out = document.createElement("div");
+      out.className = "cmd-output custom-cmd-card";
+      out.textContent = `Theme set to "${nextTheme}" (saved to LocalStorage).`;
+      appendHistoryEntry(rawInput, out, promptStatus);
+      updateRightStatusBadge(true);
+      terminalBody.scrollTop = terminalBody.scrollHeight;
+      return;
+    }
+
     if (/^cat\s+resume$/i.test(trimmed)) {
       track("command", "cat resume");
       const out = document.createElement("div");
@@ -1491,6 +1651,49 @@
     const curtain = document.getElementById("page-transition-curtain");
     if (curtain) curtain.classList.remove("is-active");
   });
+
+  function showHomeDesktopCommand() {
+    minimizeOrCloseTerminal(false);
+  }
+
+  // Initialize Smart Device Dashboard Modules
+  if (window.BatteryMonitor) window.BatteryMonitor.init();
+  if (window.NetworkMonitor) window.NetworkMonitor.init();
+  if (window.WallpaperManager) window.WallpaperManager.init();
+  if (window.LockScreenManager) {
+    window.LockScreenManager.init({
+      onPowerOff: openExitModal,
+      onUnlock: () => {
+        syncTopNavActive();
+        focusTerminal();
+      },
+    });
+  }
+  if (window.HomeCustomizer) {
+    window.HomeCustomizer.init({
+      onOpenShortcut: handleShortcutLaunch,
+      onRequestAddShortcut: () => {
+        if (window.DeviceDashboard) {
+          window.DeviceDashboard.focusAddShortcutForm();
+        }
+      },
+    });
+  }
+  if (window.DeviceDashboard) {
+    window.DeviceDashboard.init({
+      onNavigate: (target, sectionId) => {
+        if (target === "close") closeDashboard();
+        else if (target === "home") minimizeOrCloseTerminal(false);
+        else if (target === "terminal") restoreTerminal();
+        else if (target === "dashboard") openDashboard(sectionId || "all");
+        else if (target === "wallpaper" && window.WallpaperManager) {
+          window.WallpaperManager.open({ initialDestination: "both" });
+        } else if (target === "lock" && window.LockScreenManager) {
+          window.LockScreenManager.lock();
+        }
+      },
+    });
+  }
 
   hydrateFromBackend();
   focusTerminal();

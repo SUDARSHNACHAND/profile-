@@ -17,6 +17,12 @@
 </head>
 <body>
   <div id="os-shell" class="os-shell">
+    <!-- Adaptive Cross-Device Wallpaper Backdrop Layer -->
+    <div class="desktop-wallpaper-layer" aria-hidden="true">
+      <img id="desktop-wallpaper-img" class="desktop-wallpaper-img" alt="" hidden />
+      <div class="desktop-wallpaper-scrim"></div>
+    </div>
+
     <!-- GNOME-style Top System Bar -->
     <header class="top-bar" role="banner">
       <div class="top-bar-left">
@@ -67,6 +73,23 @@
           </span>
           <span>Home</span>
         </button>
+
+        <button
+          id="app-dashboard-btn"
+          class="top-bar-btn top-bar-app"
+          type="button"
+          title="Open Smart Device Dashboard"
+        >
+          <span class="app-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none">
+              <rect x="2" y="2" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.3" />
+              <rect x="9" y="2" width="5" height="3.2" rx="1.1" stroke="currentColor" stroke-width="1.3" />
+              <rect x="9" y="7" width="5" height="7" rx="1.2" stroke="currentColor" stroke-width="1.3" />
+              <rect x="2" y="9" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.3" />
+            </svg>
+          </span>
+          <span>Dashboard</span>
+        </button>
       </div>
 
       <div class="top-bar-center">
@@ -83,26 +106,75 @@
       </div>
 
       <div class="top-bar-right">
-        <div class="system-indicators" aria-label="System status">
-          <span class="tray-icon" title="Network: Connected" aria-hidden="true">
-            <svg viewBox="0 0 18 18" width="15" height="15" fill="none">
-              <path d="M2.5 6.8C6.1 3.7 11.9 3.7 15.5 6.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-              <path d="M5 9.6C7.3 7.6 10.7 7.6 13 9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-              <path d="M7.5 12.3C8.4 11.5 9.6 11.5 10.5 12.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-              <circle cx="9" cy="14.4" r="1.1" fill="currentColor" />
-            </svg>
+        <button
+          id="panel-speed-pill"
+          class="top-bar-btn top-bar-stat top-bar-speed"
+          type="button"
+          title="Estimated network speed"
+        >
+          <span class="tp-act-dot" aria-hidden="true"></span>
+          <span class="tp-speed-dir tp-speed-arrow-down" aria-hidden="true">↓</span>
+          <span class="tp-speed-down">--</span>
+          <span class="tp-speed-sep" aria-hidden="true">/</span>
+          <span class="tp-speed-dir tp-speed-arrow-up" aria-hidden="true">↑</span>
+          <span class="tp-speed-up">--</span>
+        </button>
+
+        <button
+          id="panel-net-pill"
+          class="top-bar-btn top-bar-stat top-bar-net"
+          type="button"
+          title="Network connection status"
+        >
+          <svg viewBox="0 0 18 18" width="14" height="14" fill="none" aria-hidden="true">
+            <path d="M2.5 6.8C6.1 3.7 11.9 3.7 15.5 6.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M5 9.6C7.3 7.6 10.7 7.6 13 9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M7.5 12.3C8.4 11.5 9.6 11.5 10.5 12.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <circle cx="9" cy="14.4" r="1.1" fill="currentColor" />
+          </svg>
+          <span class="tp-net-text">Online</span>
+        </button>
+
+        <button
+          id="panel-battery-pill"
+          class="top-bar-btn top-bar-stat top-bar-bat"
+          type="button"
+          title="Battery status"
+        >
+          <span class="tp-bat-icon" aria-hidden="true">
+            <span class="tp-bat-fill"></span>
           </span>
-          <span class="tray-icon" title="Session Security: Locked" aria-hidden="true">
-            <svg viewBox="0 0 18 18" width="14" height="14" fill="none">
+          <span class="tp-bat-bolt" hidden aria-hidden="true">⚡</span>
+          <span class="tp-bat-text">--</span>
+        </button>
+
+        <button
+          id="panel-theme-btn"
+          class="top-bar-btn top-bar-stat top-bar-theme"
+          type="button"
+          title="Switch to Light Linux Theme"
+          aria-label="Toggle Dark and Light Theme"
+        >
+          ☀
+        </button>
+
+        <div class="system-indicators" aria-label="System status">
+          <button
+            id="panel-lock-btn"
+            class="top-bar-btn tray-icon tray-btn"
+            type="button"
+            title="Lock Screen (Ubuntu Session)"
+            aria-label="Lock Screen"
+          >
+            <svg viewBox="0 0 18 18" width="13" height="13" fill="none" aria-hidden="true">
               <rect x="4.2" y="8" width="9.6" height="7" rx="1.6" stroke="currentColor" stroke-width="1.4" />
               <path d="M6.4 8V5.9C6.4 4.46 7.56 3.3 9 3.3C10.44 3.3 11.6 4.46 11.6 5.9V8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
             </svg>
-          </span>
-          <span class="tray-icon" title="Audio: Output Active" aria-hidden="true">
-            <svg viewBox="0 0 18 18" width="14" height="14" fill="none">
+          </button>
+          <span class="tray-icon" title="Audio: Output Ready" aria-hidden="true">
+            <svg viewBox="0 0 18 18" width="13" height="13" fill="none">
               <path d="M3.5 7.2H6.3L9.8 4.2V13.8L6.3 10.8H3.5V7.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
               <path d="M12.3 6.7C13.3 7.9 13.3 10.1 12.3 11.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-              <path d="M14.3 4.9C16 7.1 16 10.9 14.3 13.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
             </svg>
           </span>
         </div>
@@ -144,144 +216,31 @@
       </div>
     </section>
 
-    <!-- Desktop Surface + Terminal Window -->
+    <!-- Desktop Surface + Customizable Home Screen + Terminal + Dashboard -->
     <main id="desktop" class="desktop">
-      <!-- Desktop home space app icons (visible when terminal is minimized/closed) -->
-      <div class="desktop-shortcuts" aria-label="Desktop applications">
-        <button id="desktop-terminal-launch" class="desktop-shortcut" type="button">
-          <span class="desktop-shortcut-icon" aria-hidden="true">
-            <svg viewBox="0 0 48 48" width="46" height="46" fill="none">
-              <rect x="4" y="8" width="40" height="32" rx="6" fill="#1f2430" stroke="#4585d6" stroke-width="2" />
-              <path d="M13 19L20 24L13 29" stroke="#7ee787" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M23 29.5H33" stroke="#e5c07b" stroke-width="2.6" stroke-linecap="round" />
-            </svg>
-          </span>
-          <span class="desktop-shortcut-label">Terminal</span>
-        </button>
+      <div id="desktop-stage" class="desktop-stage">
+        <div id="desktop-edit-bar" class="desktop-edit-bar" hidden>
+          <span class="edit-mode-badge">Edit Mode</span>
+          <div class="edit-seg-group" role="group" aria-label="Icon placement mode">
+            <button type="button" class="edit-pill-btn is-active" data-layout-mode="grid">Grid</button>
+            <button type="button" class="edit-pill-btn" data-layout-mode="freeform">Freeform</button>
+          </div>
+          <button type="button" id="edit-shake-btn" class="edit-pill-btn">Shake / Tidy</button>
+          <button type="button" id="edit-motion-perm-btn" class="edit-pill-btn" hidden>Enable Shake</button>
+          <button type="button" id="edit-add-btn" class="edit-pill-btn edit-pill-accent">+ Add App</button>
+          <button type="button" id="edit-reset-btn" class="edit-pill-btn">Reset</button>
+          <button type="button" id="edit-done-btn" class="edit-pill-btn edit-pill-done">Done</button>
+        </div>
 
-        <button
-          id="desktop-linkedin-launch"
-          class="desktop-shortcut"
-          type="button"
-          title="Open LinkedIn TVS Billing Printer"
-        >
-          <span class="desktop-shortcut-icon is-tile-rounded" aria-hidden="true">
-            <img
-              src="home%20contact/PRINTER/Linkedin-logo.svg.png"
-              alt=""
-              class="desktop-app-img"
-              loading="lazy"
-            />
-          </span>
-          <span class="desktop-shortcut-label">LinkedIn</span>
-        </button>
+        <div id="desktop-status-banner" class="desktop-status-banner" role="status" aria-live="polite" hidden></div>
 
-        <a
-          id="desktop-facebook-launch"
-          class="desktop-shortcut"
-          href="https://www.facebook.com/share/1GtrMDb1bX/"
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Open Facebook Profile"
-        >
-          <span class="desktop-shortcut-icon is-tile-circle" aria-hidden="true">
-            <img
-              src="home%20contact/250px-Facebook_f_logo_(2019).svg.png"
-              alt=""
-              class="desktop-app-img"
-              loading="lazy"
-            />
-          </span>
-          <span class="desktop-shortcut-label">Facebook</span>
-        </a>
-
-        <button
-          id="desktop-github-launch"
-          class="desktop-shortcut"
-          type="button"
-          title="Preview GitHub Dashboard"
-        >
-          <span class="desktop-shortcut-icon is-tile-light" aria-hidden="true">
-            <img
-              src="home%20contact/250px-Octicons-mark-github.svg.png"
-              alt=""
-              class="desktop-app-img"
-              loading="lazy"
-            />
-          </span>
-          <span class="desktop-shortcut-label">GitHub</span>
-        </button>
-
-        <a
-          id="desktop-email-launch"
-          class="desktop-shortcut"
-          href="mailto:sudarshanachand007@gmail.com"
-          title="Email sudarshanachand007@gmail.com"
-        >
-          <span class="desktop-shortcut-icon is-tile-light" aria-hidden="true">
-            <img
-              src="home%20contact/330px-Gmail_icon_(2026).svg.png"
-              alt=""
-              class="desktop-app-img"
-              loading="lazy"
-            />
-          </span>
-          <span class="desktop-shortcut-label">Email</span>
-        </a>
-
-        <button
-          id="desktop-instagram-launch"
-          class="desktop-shortcut"
-          type="button"
-          title="View Instagram QR Code"
-        >
-          <span class="desktop-shortcut-icon is-tile-rounded" aria-hidden="true">
-            <img
-              src="home%20contact/250px-Instagram_icon.png"
-              alt=""
-              class="desktop-app-img"
-              loading="lazy"
-            />
-          </span>
-          <span class="desktop-shortcut-label">Instagram</span>
-        </button>
-
-        <button
-          id="desktop-snapchat-launch"
-          class="desktop-shortcut"
-          type="button"
-          title="View Snapchat Snapcode"
-        >
-          <span class="desktop-shortcut-icon is-tile-rounded" aria-hidden="true">
-            <img
-              src="home%20contact/250px-Snapchat-logo-svgrepo-com.svg.png"
-              alt=""
-              class="desktop-app-img"
-              loading="lazy"
-            />
-          </span>
-          <span class="desktop-shortcut-label">Snapchat</span>
-        </button>
-
-        <a
-          id="desktop-x-launch"
-          class="desktop-shortcut"
-          href="https://x.com/sudarshan__ms"
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Open X Profile"
-        >
-          <span class="desktop-shortcut-icon is-tile-rounded is-tile-dark-border" aria-hidden="true">
-            <img
-              src="home%20contact/250px-X_logo.jpg"
-              alt=""
-              class="desktop-app-img"
-              loading="lazy"
-            />
-          </span>
-          <span class="desktop-shortcut-label">X</span>
-        </a>
+        <div id="desktop-canvas" class="desktop-canvas">
+          <div id="desktop-grid-overlay" class="desktop-grid-overlay" hidden aria-hidden="true"></div>
+          <div id="desktop-shortcuts" class="desktop-shortcuts" aria-label="Desktop applications"></div>
+        </div>
       </div>
+
+      <aside id="desktop-widgets" class="desktop-widgets" aria-label="Device status widgets"></aside>
 
       <!-- Maximized Linux Terminal Window -->
       <section
@@ -375,6 +334,15 @@
           </div>
         </div>
       </section>
+
+      <!-- Linux Smart Device Dashboard (7 Static Modules) -->
+      <section
+        id="dashboard-panel"
+        class="dashboard-panel"
+        role="region"
+        aria-label="Linux Smart Device Dashboard"
+        hidden
+      ></section>
     </main>
 
     <!-- GNOME Activities Overview Overlay -->
@@ -507,6 +475,198 @@
         </div>
       </div>
     </div>
+
+    <!-- Ubuntu-Inspired Simulated Lock Screen Overlay -->
+    <section
+      id="lockscreen-overlay"
+      class="lockscreen-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Linux Lock Screen Preview"
+      hidden
+    >
+      <img
+        id="lockscreen-wallpaper-img"
+        class="lockscreen-wallpaper-img"
+        src="wallpaper%20linux/desktop/24.04-LTS-Noble-Numbat.png"
+        alt="Lock screen wallpaper"
+      />
+      <div class="lockscreen-scrim" aria-hidden="true"></div>
+
+      <div class="lockscreen-topbar">
+        <button
+          id="lockscreen-top-ext-btn"
+          class="lockscreen-top-btn"
+          type="button"
+          title="Open Wallpaper Manager for Lock Screen"
+        >
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.4" />
+            <path d="M8 2V3.6M8 12.4V14M2 8H3.6M12.4 8H14M3.7 3.7L4.9 4.9M11.1 11.1L12.3 12.3M12.3 3.7L11.1 4.9M4.9 11.1L3.7 12.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+          </svg>
+          <span>sudhan-lockscreen</span>
+        </button>
+
+        <div class="lockscreen-top-status">
+          <span class="ls-status-pill">
+            <svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true">
+              <path d="M2.5 6.2C5.6 3.5 10.4 3.5 13.5 6.2M4.8 8.7C6.6 7.1 9.4 7.1 11.2 8.7M8 11.8H8.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+            </svg>
+            <span id="lockscreen-net-text">Online</span>
+          </span>
+          <span class="ls-status-pill">
+            <span id="lockscreen-bat-text">--%</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="lockscreen-center">
+        <div id="lockscreen-clock" class="lockscreen-clock">14:12</div>
+        <div id="lockscreen-date" class="lockscreen-date">Monday December 14</div>
+
+        <button
+          id="lockscreen-avatar-btn"
+          class="lockscreen-avatar-btn"
+          type="button"
+          aria-haspopup="menu"
+          title="Right-click or click to change profile or lock screen photo"
+        >
+          <img
+            id="lockscreen-avatar-img"
+            class="lockscreen-avatar-img"
+            src="wallpaper%20linux/professional%20dp.jpeg"
+            alt="Sudarshna Chand profile photo"
+          />
+          <span class="lockscreen-avatar-badge" aria-hidden="true">Edit</span>
+        </button>
+
+        <div class="lockscreen-welcome">Welcome</div>
+        <button id="lockscreen-login-btn" class="lockscreen-login-btn" type="button">Log In</button>
+        <p class="lockscreen-hint">Right-click profile photo to choose an image via Wallpaper App</p>
+      </div>
+
+      <div id="lockscreen-profile-menu" class="lockscreen-profile-menu" role="menu" hidden>
+        <button type="button" class="ls-menu-item" role="menuitem" data-profile-action="wallpaper-app">
+          Choose Image via Wallpaper App
+        </button>
+        <button type="button" class="ls-menu-item" role="menuitem" data-profile-action="lock-bg">
+          Change Lock Screen Wallpaper...
+        </button>
+        <button type="button" class="ls-menu-item" role="menuitem" data-profile-action="upload">
+          Upload Custom Profile Photo...
+        </button>
+        <button type="button" class="ls-menu-item" role="menuitem" data-profile-action="reset">
+          Reset Default Portrait
+        </button>
+      </div>
+      <input id="lockscreen-file-input" type="file" accept="image/*" hidden />
+
+      <div class="lockscreen-bottom-right" aria-label="Lock screen actions">
+        <button
+          id="lockscreen-a11y-btn"
+          class="ls-icon-btn"
+          type="button"
+          title="Toggle Dark / Light Workstation Theme"
+          aria-label="Toggle Dark or Light Theme"
+        >
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true">
+            <circle cx="10" cy="4.2" r="1.5" fill="currentColor" />
+            <path d="M5 7.5H15M10 7.5V12.2M10 12.2L7.3 16.5M10 12.2L12.7 16.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button
+          id="lockscreen-wp-btn"
+          class="ls-icon-btn"
+          type="button"
+          title="Open Wallpaper Manager for Lock Screen"
+          aria-label="Open Wallpaper Manager"
+        >
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true">
+            <rect x="2.8" y="3.8" width="14.4" height="12.4" rx="2.2" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="7" cy="7.8" r="1.3" fill="currentColor" />
+            <path d="M4.2 14L8.2 10.2L11.2 13L13.5 10.8L16.2 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button
+          id="lockscreen-power-btn"
+          class="ls-icon-btn ls-icon-btn-power"
+          type="button"
+          title="Power Off Session"
+          aria-label="Power Off"
+        >
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true">
+            <path d="M10 3.2V9.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            <path d="M6.1 5.3C4.3 6.7 3.5 9 4 11.4C4.7 14.3 7.1 16.3 10 16.3C12.9 16.3 15.3 14.3 16 11.4C16.5 9 15.7 6.7 13.9 5.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Adaptive Cross-Device Wallpaper Manager Modal -->
+    <div
+      id="wp-modal-backdrop"
+      class="wp-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="wp-modal-title"
+      hidden
+    >
+      <div class="wp-modal-window glass-modal-window">
+        <div class="wp-modal-header">
+          <div class="wp-modal-title-group">
+            <img class="wp-modal-app-icon" src="wallpaper%20linux/wallpaper%20icon%20app.jpeg" alt="" />
+            <div>
+              <h2 id="wp-modal-title" class="wp-modal-title">Wallpaper Manager</h2>
+              <p class="wp-modal-subtitle">Single Common Library · Adaptive Cross-Device Preview &amp; Export</p>
+            </div>
+          </div>
+          <button id="wp-modal-close" class="wp-close-btn" type="button" aria-label="Close Wallpaper Manager">✕</button>
+        </div>
+        <div id="wp-modal-body" class="wp-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Wallpaper Fullscreen Image Preview -->
+    <div id="wp-fullscreen-backdrop" class="wp-fullscreen-backdrop" hidden>
+      <div class="wp-full-topbar">
+        <span id="wp-full-title" class="wp-full-title">Wallpaper Preview</span>
+        <div class="wp-full-actions">
+          <button id="wp-full-customize-btn" class="wp-btn wp-btn-primary" type="button">Customize &amp; Adapt</button>
+          <button id="wp-full-close" class="wp-btn" type="button" aria-label="Close Fullscreen Preview">✕ Close</button>
+        </div>
+      </div>
+      <div class="wp-full-stage">
+        <img id="wp-full-img" class="wp-full-img" alt="Fullscreen wallpaper preview" />
+      </div>
+    </div>
+
+    <!-- Apply This Wallpaper? Confirmation Dialog -->
+    <div
+      id="wp-confirm-backdrop"
+      class="wp-confirm-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="wp-confirm-heading"
+      hidden
+    >
+      <div class="wp-confirm-card glass-modal-window">
+        <h3 id="wp-confirm-heading" class="wp-confirm-heading">Apply This Wallpaper?</h3>
+        <div class="wp-confirm-meta">
+          <div><span class="wp-meta-k">Wallpaper:</span> <strong id="wp-confirm-name">Selected Wallpaper</strong></div>
+          <div><span class="wp-meta-k">Destination:</span> <strong id="wp-confirm-dest">Background</strong></div>
+        </div>
+        <p class="wp-platform-note">
+          <strong>Platform Limitation:</strong> As a static website, this updates your browser portfolio background and simulated Linux Lock Screen preview. Browsers cannot modify your native Android, iPhone, Windows, or Linux OS wallpaper directly.
+        </p>
+        <div class="wp-confirm-actions">
+          <button id="wp-confirm-cancel" class="wp-btn" type="button">Cancel</button>
+          <button id="wp-confirm-apply" class="wp-btn wp-btn-primary" type="button">Confirm &amp; Apply</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wallpaper Action Notification Toast -->
+    <div id="wp-toast" class="wp-toast" role="status" aria-live="polite" hidden></div>
   </div>
 
   <!-- Linux System Powered-Off Screen -->
@@ -531,6 +691,14 @@
   <script src="site-sync.js"></script>
   <script src="notification-config.js"></script>
   <script src="paper-plane-notify.js"></script>
+  <script src="modules/liquid-battery.js"></script>
+  <script src="modules/prefs-store.js"></script>
+  <script src="modules/battery-monitor.js"></script>
+  <script src="modules/network-monitor.js"></script>
+  <script src="modules/wallpaper-manager.js"></script>
+  <script src="modules/lockscreen.js"></script>
+  <script src="modules/home-customizer.js"></script>
+  <script src="modules/device-dashboard.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

@@ -1,0 +1,400 @@
+((global) => {
+  "use strict";
+
+  const STORAGE_KEY = "sudhan_linux_dash_prefs_v1";
+
+  const DEFAULT_ENDPOINTS = {
+    download: "https://speed.cloudflare.com/__down?bytes=250000",
+    upload: "https://speed.cloudflare.com/__up",
+  };
+
+  function createDefaultShortcuts() {
+    return [
+      {
+        id: "builtin-terminal",
+        label: "Terminal",
+        actionType: "builtin",
+        actionTarget: "terminal",
+        iconType: "svg-terminal",
+        tileClass: "",
+        gridCell: 0,
+        freeX: 4,
+        freeY: 4,
+        removable: false,
+      },
+      {
+        id: "builtin-linkedin",
+        label: "LinkedIn",
+        actionType: "builtin",
+        actionTarget: "linkedin",
+        iconType: "img",
+        iconSrc: "home%20contact/PRINTER/Linkedin-logo.svg.png",
+        tileClass: "is-tile-rounded",
+        gridCell: 1,
+        freeX: 4,
+        freeY: 18,
+        removable: true,
+      },
+      {
+        id: "builtin-facebook",
+        label: "Facebook",
+        actionType: "url",
+        actionTarget: "https://www.facebook.com/share/1GtrMDb1bX/",
+        builtinKey: "facebook",
+        iconType: "img",
+        iconSrc: "home%20contact/250px-Facebook_f_logo_(2019).svg.png",
+        tileClass: "is-tile-circle",
+        gridCell: 2,
+        freeX: 4,
+        freeY: 32,
+        removable: true,
+      },
+      {
+        id: "builtin-github",
+        label: "GitHub",
+        actionType: "builtin",
+        actionTarget: "github",
+        iconType: "img",
+        iconSrc: "home%20contact/250px-Octicons-mark-github.svg.png",
+        tileClass: "is-tile-light",
+        gridCell: 3,
+        freeX: 4,
+        freeY: 46,
+        removable: true,
+      },
+      {
+        id: "builtin-email",
+        label: "Email",
+        actionType: "url",
+        actionTarget: "mailto:sudarshanachand007@gmail.com",
+        builtinKey: "email",
+        iconType: "img",
+        iconSrc: "home%20contact/330px-Gmail_icon_(2026).svg.png",
+        tileClass: "is-tile-light",
+        gridCell: 4,
+        freeX: 4,
+        freeY: 60,
+        removable: true,
+      },
+      {
+        id: "builtin-instagram",
+        label: "Instagram",
+        actionType: "builtin",
+        actionTarget: "instagram",
+        iconType: "img",
+        iconSrc: "home%20contact/250px-Instagram_icon.png",
+        tileClass: "is-tile-rounded",
+        gridCell: 5,
+        freeX: 4,
+        freeY: 74,
+        removable: true,
+      },
+      {
+        id: "builtin-snapchat",
+        label: "Snapchat",
+        actionType: "builtin",
+        actionTarget: "snapchat",
+        iconType: "img",
+        iconSrc: "home%20contact/250px-Snapchat-logo-svgrepo-com.svg.png",
+        tileClass: "is-tile-rounded",
+        gridCell: 6,
+        freeX: 16,
+        freeY: 4,
+        removable: true,
+      },
+      {
+        id: "builtin-x",
+        label: "X",
+        actionType: "url",
+        actionTarget: "https://x.com/sudarshan__ms",
+        builtinKey: "x",
+        iconType: "img",
+        iconSrc: "home%20contact/250px-X_logo.jpg",
+        tileClass: "is-tile-rounded is-tile-dark-border",
+        gridCell: 7,
+        freeX: 16,
+        freeY: 18,
+        removable: true,
+      },
+      {
+        id: "builtin-wallpaper",
+        label: "Wallpaper",
+        actionType: "builtin",
+        actionTarget: "wallpaper",
+        iconType: "img",
+        iconSrc: "wallpaper%20linux/wallpaper%20icon%20app.jpeg",
+        tileClass: "is-tile-rounded is-tile-dark-border",
+        gridCell: 8,
+        freeX: 16,
+        freeY: 32,
+        removable: true,
+      },
+    ];
+  }
+
+  const DEFAULT_LOCK_WALLPAPER = {
+    id: "ubuntu-2404-noble",
+    name: "Ubuntu 24.04 LTS · Noble Numbat",
+    src: "wallpaper%20linux/desktop/24.04-LTS-Noble-Numbat.png",
+    fitMode: "cover",
+    zoom: 1,
+    posX: 50,
+    posY: 50,
+  };
+
+  const DEFAULT_LOCK_PROFILE = "wallpaper%20linux/professional%20dp.jpeg";
+
+  function createDefaults() {
+    return {
+      theme: "dark",
+      accent: "green",
+      reduceMotion: false,
+      layoutMode: "grid",
+      gridCols: 0,
+      speedAutoProbe: false,
+      speedDownloadEndpoint: DEFAULT_ENDPOINTS.download,
+      speedUploadEndpoint: DEFAULT_ENDPOINTS.upload,
+      wallpaperBg: null,
+      wallpaperLock: { ...DEFAULT_LOCK_WALLPAPER },
+      lockProfileSrc: DEFAULT_LOCK_PROFILE,
+      seededWallpaperApp: true,
+      shortcuts: createDefaultShortcuts(),
+    };
+  }
+
+  function clamp(num, min, max) {
+    return Math.min(max, Math.max(min, num));
+  }
+
+  function sanitizeShortcut(raw, index) {
+    if (!raw || typeof raw !== "object") return null;
+    const label = typeof raw.label === "string" ? raw.label.trim().slice(0, 28) : "";
+    const actionTarget =
+      typeof raw.actionTarget === "string" ? raw.actionTarget.trim().slice(0, 500) : "";
+    if (!label || !actionTarget) return null;
+
+    const actionType = raw.actionType === "builtin" ? "builtin" : "url";
+    if (actionType === "url" && !/^https?:\/\/.+/i.test(actionTarget) && !/^mailto:/i.test(actionTarget)) {
+      return null;
+    }
+
+    const id =
+      typeof raw.id === "string" && raw.id.trim()
+        ? raw.id.trim().slice(0, 64)
+        : `custom-${Date.now()}-${index}`;
+
+    const iconType =
+      raw.iconType === "svg-terminal" || raw.iconType === "img" ? raw.iconType : "badge";
+
+    return {
+      id,
+      label,
+      actionType,
+      actionTarget,
+      builtinKey: typeof raw.builtinKey === "string" ? raw.builtinKey.slice(0, 32) : "",
+      iconType,
+      iconSrc: typeof raw.iconSrc === "string" ? raw.iconSrc.slice(0, 260) : "",
+      iconBadge:
+        typeof raw.iconBadge === "string" && raw.iconBadge.trim()
+          ? raw.iconBadge.trim().slice(0, 3).toUpperCase()
+          : label.slice(0, 2).toUpperCase(),
+      iconColor:
+        typeof raw.iconColor === "string" && /^#[0-9a-fA-F]{6}$/.test(raw.iconColor)
+          ? raw.iconColor
+          : "#16a34a",
+      tileClass: typeof raw.tileClass === "string" ? raw.tileClass.slice(0, 80) : "is-tile-rounded",
+      gridCell:
+        Number.isInteger(raw.gridCell) && raw.gridCell >= 0 ? raw.gridCell : index,
+      freeX:
+        typeof raw.freeX === "number" && Number.isFinite(raw.freeX)
+          ? clamp(raw.freeX, 0, 92)
+          : 4 + (Math.floor(index / 6) * 12) % 72,
+      freeY:
+        typeof raw.freeY === "number" && Number.isFinite(raw.freeY)
+          ? clamp(raw.freeY, 0, 88)
+          : 4 + (index % 6) * 14,
+      removable: raw.id === "builtin-terminal" ? false : raw.removable !== false,
+    };
+  }
+
+  function sanitizeWallpaperEntry(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const src = typeof raw.src === "string" ? raw.src.trim().slice(0, 500) : "";
+    if (!src) return null;
+    const fitMode = ["cover", "contain", "fill"].includes(raw.fitMode) ? raw.fitMode : "cover";
+    return {
+      id: typeof raw.id === "string" ? raw.id.slice(0, 80) : "custom",
+      name: typeof raw.name === "string" && raw.name.trim() ? raw.name.trim().slice(0, 80) : "Selected Wallpaper",
+      src,
+      fitMode,
+      zoom:
+        typeof raw.zoom === "number" && Number.isFinite(raw.zoom)
+          ? clamp(Number(raw.zoom.toFixed(2)), 1, 3)
+          : 1,
+      posX:
+        typeof raw.posX === "number" && Number.isFinite(raw.posX)
+          ? clamp(Math.round(raw.posX), 0, 100)
+          : 50,
+      posY:
+        typeof raw.posY === "number" && Number.isFinite(raw.posY)
+          ? clamp(Math.round(raw.posY), 0, 100)
+          : 50,
+    };
+  }
+
+  function sanitizePrefs(raw) {
+    const def = createDefaults();
+    if (!raw || typeof raw !== "object") return def;
+
+    const theme = raw.theme === "light" ? "light" : "dark";
+    const accent = ["green", "emerald", "cyan", "amber"].includes(raw.accent)
+      ? raw.accent
+      : "green";
+    const layoutMode = raw.layoutMode === "freeform" ? "freeform" : "grid";
+    const gridCols =
+      Number.isInteger(raw.gridCols) && (raw.gridCols === 0 || (raw.gridCols >= 2 && raw.gridCols <= 8))
+        ? raw.gridCols
+        : 0;
+
+    let shortcuts = def.shortcuts;
+    if (Array.isArray(raw.shortcuts)) {
+      const cleaned = raw.shortcuts.map(sanitizeShortcut).filter(Boolean);
+      if (cleaned.length > 0) {
+        shortcuts = cleaned;
+        if (!raw.seededWallpaperApp && !shortcuts.some((s) => s.id === "builtin-wallpaper")) {
+          const used = new Set(shortcuts.map((s) => s.gridCell));
+          let cell = 0;
+          while (used.has(cell)) cell += 1;
+          shortcuts.push({
+            ...def.shortcuts.find((s) => s.id === "builtin-wallpaper"),
+            gridCell: cell,
+          });
+        }
+      }
+    }
+
+    const rawProfile =
+      typeof raw.lockProfileSrc === "string" && raw.lockProfileSrc.trim()
+        ? raw.lockProfileSrc.trim()
+        : DEFAULT_LOCK_PROFILE;
+    const validProfile =
+      rawProfile.startsWith("data:image/") ||
+      rawProfile.startsWith("wallpaper%20linux/") ||
+      rawProfile.startsWith("home%20contact/")
+        ? rawProfile
+        : DEFAULT_LOCK_PROFILE;
+
+    return {
+      theme,
+      accent,
+      reduceMotion: Boolean(raw.reduceMotion),
+      layoutMode,
+      gridCols,
+      speedAutoProbe: Boolean(raw.speedAutoProbe),
+      speedDownloadEndpoint:
+        typeof raw.speedDownloadEndpoint === "string" &&
+        /^https?:\/\/.+/i.test(raw.speedDownloadEndpoint.trim())
+          ? raw.speedDownloadEndpoint.trim().slice(0, 300)
+          : DEFAULT_ENDPOINTS.download,
+      speedUploadEndpoint:
+        typeof raw.speedUploadEndpoint === "string" &&
+        /^https?:\/\/.+/i.test(raw.speedUploadEndpoint.trim())
+          ? raw.speedUploadEndpoint.trim().slice(0, 300)
+          : DEFAULT_ENDPOINTS.upload,
+      wallpaperBg: sanitizeWallpaperEntry(raw.wallpaperBg),
+      wallpaperLock: sanitizeWallpaperEntry(raw.wallpaperLock) || { ...DEFAULT_LOCK_WALLPAPER },
+      lockProfileSrc: validProfile,
+      seededWallpaperApp: true,
+      shortcuts,
+    };
+  }
+
+  const listeners = new Set();
+  let state = loadFromStorage();
+
+  function loadFromStorage() {
+    try {
+      const text = global.localStorage ? global.localStorage.getItem(STORAGE_KEY) : null;
+      if (!text) return createDefaults();
+      return sanitizePrefs(JSON.parse(text));
+    } catch (_err) {
+      return createDefaults();
+    }
+  }
+
+  function saveToStorage(next) {
+    try {
+      if (global.localStorage) {
+        global.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      }
+      return true;
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  function notify() {
+    const snapshot = get();
+    for (const cb of Array.from(listeners)) {
+      try {
+        cb(snapshot);
+      } catch (_err) {}
+    }
+  }
+
+  function get() {
+    return JSON.parse(JSON.stringify(state));
+  }
+
+  function update(partialOrFn) {
+    const patch = typeof partialOrFn === "function" ? partialOrFn(get()) : partialOrFn;
+    state = sanitizePrefs({ ...state, ...(patch || {}) });
+    saveToStorage(state);
+    notify();
+    return get();
+  }
+
+  function resetShortcuts() {
+    return update({ shortcuts: createDefaultShortcuts(), layoutMode: "grid" });
+  }
+
+  function resetAll() {
+    state = createDefaults();
+    try {
+      if (global.localStorage) {
+        global.localStorage.removeItem(STORAGE_KEY);
+      }
+    } catch (_err) {}
+    notify();
+    return get();
+  }
+
+  function subscribe(cb) {
+    if (typeof cb !== "function") return () => {};
+    listeners.add(cb);
+    return () => listeners.delete(cb);
+  }
+
+  function getStorageBytes() {
+    try {
+      const val = global.localStorage ? global.localStorage.getItem(STORAGE_KEY) || "" : "";
+      return val.length;
+    } catch (_err) {
+      return 0;
+    }
+  }
+
+  global.DashPrefs = {
+    STORAGE_KEY,
+    DEFAULT_ENDPOINTS,
+    DEFAULT_LOCK_WALLPAPER,
+    DEFAULT_LOCK_PROFILE,
+    createDefaultShortcuts,
+    get,
+    update,
+    resetShortcuts,
+    resetAll,
+    subscribe,
+    getStorageBytes,
+  };
+})(window);
