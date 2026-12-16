@@ -108,6 +108,7 @@
   const winCloseBtn = document.getElementById("win-close");
 
   const termWins = document.getElementById("term-wins");
+  const termDock = document.getElementById("term-minimized-dock");
   const termChips = document.getElementById("term-chips");
   const windowTitleEl = document.querySelector(".window-title");
 
@@ -273,13 +274,15 @@
   }
 
   let pendingBootVentEnter = true;
+  let isTerminalMinimized = false;
   let shortcutRevealTimer = null;
 
-  function showTerminalNow() {
+  function showTerminalNow({ fromMinimize = false } = {}) {
     const wasTerminalVisible =
       !terminalWindow.hidden &&
       (!dashboardPanel || dashboardPanel.hidden) &&
       (!window.LockScreenManager || !window.LockScreenManager.isLocked());
+    isTerminalMinimized = false;
     if (dashboardPanel) dashboardPanel.hidden = true;
     terminalWindow.hidden = false;
     clearTimeout(shortcutRevealTimer);
@@ -287,6 +290,7 @@
     syncTopNavActive();
     focusTerminal();
     if (
+      !fromMinimize &&
       !wasTerminalVisible &&
       window.PaperPlaneNotify &&
       typeof window.PaperPlaneNotify.triggerForTerminal === "function"
@@ -300,8 +304,9 @@
       !terminalWindow.hidden &&
       (!dashboardPanel || dashboardPanel.hidden) &&
       (!window.LockScreenManager || !window.LockScreenManager.isLocked());
+    const fromMinimize = Boolean(isTerminalMinimized);
     if (alreadyOpen || immediate || !window.AmongUsVent) {
-      showTerminalNow();
+      showTerminalNow({ fromMinimize });
       return;
     }
 
@@ -375,7 +380,7 @@
       toggleActivities(false);
     }
     if (terminalWindow.hidden || (dashboardPanel && !dashboardPanel.hidden)) {
-      restoreTerminal();
+      restoreTerminal({ immediate: isTerminalMinimized });
     } else {
       focusTerminal();
     }
@@ -405,12 +410,37 @@
     });
   }
 
-  winMinimizeBtn.addEventListener("click", () => minimizeOrCloseTerminal(false));
-  winCloseBtn.addEventListener("click", () => minimizeOrCloseTerminal(true));
+  winMinimizeBtn.addEventListener("click", () => {
+    isTerminalMinimized = true;
+    minimizeOrCloseTerminal(false, { playVentExit: false });
+  });
+  winCloseBtn.addEventListener("click", () => {
+    isTerminalMinimized = false;
+    minimizeOrCloseTerminal(true);
+  });
+  function syncMaximizeControl() {
+    const isMax = terminalWindow.classList.contains("is-maximized");
+    winMaximizeBtn.setAttribute("aria-pressed", String(isMax));
+    winMaximizeBtn.title = isMax ? "Restore Size" : "Maximize";
+    winMaximizeBtn.innerHTML = isMax
+      ? '<svg viewBox="0 0 12 12" width="10" height="10" fill="none" aria-hidden="true"><path d="M3.6 3.6V2.2H9.8V8.4H8.4" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" /><rect x="2.2" y="3.6" width="6.2" height="6.2" rx="0.6" stroke="currentColor" stroke-width="1.25" /></svg>'
+      : '<svg viewBox="0 0 12 12" width="10" height="10" fill="none" aria-hidden="true"><rect x="2.4" y="2.4" width="7.2" height="7.2" rx="0.8" stroke="currentColor" stroke-width="1.3" /></svg>';
+  }
+  syncMaximizeControl();
   winMaximizeBtn.addEventListener("click", () => {
     terminalWindow.classList.toggle("is-maximized");
+    syncMaximizeControl();
     focusTerminal();
   });
+  const titleBarEl = terminalWindow.querySelector(".window-titlebar");
+  if (titleBarEl) {
+    titleBarEl.addEventListener("dblclick", (e) => {
+      if (e.target.closest("button")) return;
+      terminalWindow.classList.toggle("is-maximized");
+      syncMaximizeControl();
+      focusTerminal();
+    });
+  }
 
   // ===========================
   // Home Desktop Apps & Modals
@@ -1053,17 +1083,86 @@
     outEl.append(fetchEl);
   }
 
+  function playCloneIntroClip(win, durationMs = 3000) {
+    if (isReducedMotion() || !win || !win.isConnected) {
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      const stage = termEl("div", "term-clip-stage");
+      const video = document.createElement("video");
+      video.className = "term-clip-video";
+      video.src = "assets/clone-intro.mp4";
+      video.muted = true;
+      video.playsInline = true;
+      video.autoplay = true;
+      video.preload = "auto";
+      video.setAttribute("muted", "");
+      video.setAttribute("playsinline", "");
+      video.setAttribute("aria-label", "Loading repository visual preview");
+
+      const overlay = termEl("div", "term-clip-overlay");
+      const badge = termEl("span", "term-clip-badge", "INITIALIZING ~/static-portfolio...");
+      const skipBtn = termEl("button", "term-clip-skip", "Skip ›");
+      skipBtn.type = "button";
+      overlay.append(badge, skipBtn);
+      stage.append(video, overlay);
+      win.append(stage);
+
+      let settled = false;
+      let timerId = null;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timerId);
+        stage.classList.add("is-leaving");
+        try {
+          video.pause();
+        } catch (_err) {}
+        setTimeout(() => {
+          try {
+            video.removeAttribute("src");
+            video.load();
+          } catch (_err) {}
+          stage.remove();
+          resolve();
+        }, 200);
+      };
+
+      win._cancelIntroClip = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timerId);
+        try {
+          video.pause();
+          video.removeAttribute("src");
+        } catch (_err) {}
+        stage.remove();
+        resolve();
+      };
+
+      skipBtn.addEventListener("click", finish);
+      video.addEventListener("ended", finish, { once: true });
+      video.addEventListener("error", finish, { once: true });
+      timerId = setTimeout(finish, durationMs);
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {});
+      }
+    });
+  }
+
   function createTerminalSession(cwd, child) {
     const sessionCwd = cwd || PROFILE.promptDir;
     const win = termEl("section", `term-win${child ? " is-child" : ""}`);
+    let dockPill = null;
     if (child) {
       const bar = termEl("div", "term-bar");
       const titleSpan = termEl("span", "term-bar-title");
       titleSpan.textContent = `${PROFILE.promptHost}: ${sessionCwd}`;
       const ctl = termEl(
-        "span",
+        "div",
         "term-ctl",
-        '<i>–</i><i>▢</i><button type="button" class="term-x" aria-label="Close terminal">✕</button>'
+        '<button type="button" class="term-ctl-btn term-min" aria-label="Minimize terminal" title="Minimize">–</button><button type="button" class="term-ctl-btn term-max" aria-label="Maximize or restore terminal" title="Toggle Maximize">▢</button><button type="button" class="term-ctl-btn term-x" aria-label="Close terminal" title="Close">✕</button>'
       );
       bar.append(titleSpan, ctl);
       win.append(bar);
@@ -1435,6 +1534,7 @@
 
         const trimmed = cmd.trim();
         if (trimmed) {
+          if (typeof window.dismiss === "function") window.dismiss();
           hist.push(cmd);
           hi = hist.length;
         }
@@ -1502,7 +1602,8 @@
           busy = false;
           prompt({ skipFocus: true });
           activeSession = childSession;
-          await sleepMs(200);
+          await playCloneIntroClip(childSession.win, 3000);
+          if (!childSession.win.isConnected) return;
           childSession.exec("sudhanfetch");
           return;
         }
@@ -1528,10 +1629,61 @@
     });
 
     if (child) {
+      const syncChildDock = () => {
+        if (!termDock) return;
+        termDock.hidden = termDock.children.length === 0;
+      };
+      const restoreChild = () => {
+        win.classList.remove("is-minimized");
+        if (dockPill) {
+          dockPill.remove();
+          dockPill = null;
+        }
+        syncChildDock();
+        activeSession = api;
+        api.focus();
+      };
+      const minChildBtn = win.querySelector(".term-min");
+      if (minChildBtn) {
+        minChildBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (typeof win._cancelIntroClip === "function") win._cancelIntroClip();
+          win.classList.add("is-minimized");
+          if (termDock && !dockPill) {
+            dockPill = termEl("button", "term-dock-pill");
+            dockPill.type = "button";
+            dockPill.textContent = `>_ ${sessionCwd}  ▲`;
+            dockPill.addEventListener("click", restoreChild);
+            termDock.append(dockPill);
+            syncChildDock();
+          }
+          if (mainSession) {
+            activeSession = mainSession;
+            mainSession.focus();
+          }
+        });
+      }
+      const maxChildBtn = win.querySelector(".term-max");
+      if (maxChildBtn) {
+        maxChildBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const maximized = win.classList.toggle("is-maximized");
+          maxChildBtn.setAttribute("aria-pressed", String(maximized));
+          maxChildBtn.textContent = maximized ? "❐" : "▢";
+          maxChildBtn.title = maximized ? "Restore" : "Maximize";
+          api.focus();
+        });
+      }
       const closeChildBtn = win.querySelector(".term-x");
       if (closeChildBtn) {
         closeChildBtn.addEventListener("click", (e) => {
           e.stopPropagation();
+          if (typeof win._cancelIntroClip === "function") win._cancelIntroClip();
+          if (dockPill) {
+            dockPill.remove();
+            dockPill = null;
+            syncChildDock();
+          }
           if (isSudoPinMode) isSudoPinMode = false;
           win.remove();
           if (mainSession) {

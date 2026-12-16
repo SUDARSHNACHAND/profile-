@@ -59,6 +59,8 @@ const MIME_TYPES = {
   ".wav": "audio/wav",
   ".ogg": "audio/ogg",
   ".m4a": "audio/mp4",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
   ".pdf": "application/pdf",
 };
 
@@ -132,13 +134,52 @@ function sendText(res, status, message, isSensitive = true) {
   res.end(message);
 }
 
-function serveFile(res, filePath, isSensitive = false) {
+function serveFile(res, filePath, isSensitive = false, req = null) {
+  const ext = path.extname(filePath).toLowerCase();
+  if (ext === ".mp4" || ext === ".webm") {
+    fs.stat(filePath, (err, stat) => {
+      if (err || !stat.isFile()) {
+        sendText(res, 404, "Not found", isSensitive);
+        return;
+      }
+      setSecurityHeaders(res, isSensitive);
+      const mime = MIME_TYPES[ext] || "application/octet-stream";
+      const total = stat.size;
+      const rangeHeader = req && req.headers ? req.headers.range : "";
+      if (typeof rangeHeader === "string" && rangeHeader.startsWith("bytes=")) {
+        const parts = rangeHeader.replace(/^bytes=/, "").split("-");
+        const start = Math.max(0, Number.parseInt(parts[0], 10) || 0);
+        const rawEnd = parts[1] ? Number.parseInt(parts[1], 10) : total - 1;
+        const end = Math.min(total - 1, Number.isFinite(rawEnd) ? rawEnd : total - 1);
+        if (start > end || start >= total) {
+          res.writeHead(416, { "Content-Range": `bytes */${total}` });
+          res.end();
+          return;
+        }
+        res.writeHead(206, {
+          "Content-Range": `bytes ${start}-${end}/${total}`,
+          "Accept-Ranges": "bytes",
+          "Content-Length": String(end - start + 1),
+          "Content-Type": mime,
+        });
+        fs.createReadStream(filePath, { start, end }).pipe(res);
+        return;
+      }
+      res.writeHead(200, {
+        "Content-Type": mime,
+        "Content-Length": String(total),
+        "Accept-Ranges": "bytes",
+      });
+      fs.createReadStream(filePath).pipe(res);
+    });
+    return;
+  }
+
   fs.readFile(filePath, (err, content) => {
     if (err) {
       sendText(res, 404, "Not found", isSensitive);
       return;
     }
-    const ext = path.extname(filePath).toLowerCase();
     setSecurityHeaders(res, isSensitive);
     const headers = {
       "Content-Type": MIME_TYPES[ext] || "application/octet-stream",
@@ -824,7 +865,7 @@ const server = http.createServer(async (req, res) => {
       sendText(res, 403, "Forbidden");
       return;
     }
-    serveFile(res, resolved, false);
+    serveFile(res, resolved, false, req);
   }
 
   if (/^containers\/[A-Za-z0-9_-]+\.png$/.test(relPath)) {
@@ -866,7 +907,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (/^assets\/[A-Za-z0-9_-]+\.(png|jpe?g|svg|webp)$/i.test(relPath)) {
+  if (/^assets\/[A-Za-z0-9_-]+\.(png|jpe?g|svg|webp|mp4|webm)$/i.test(relPath)) {
     serveSubdirAsset("assets");
     return;
   }
