@@ -3,29 +3,11 @@
 
   let overlayEl = null;
   let wpImgEl = null;
-  let clockEl = null;
-  let dateEl = null;
   let avatarImgEl = null;
   let batBadgeEl = null;
   let netBadgeEl = null;
-  let clockTimer = null;
   let powerHandler = null;
   let unlockHandler = null;
-
-  function pad2(n) {
-    return String(n).padStart(2, "0");
-  }
-
-  function updateClock() {
-    if (!clockEl || !dateEl) return;
-    const now = new Date();
-    clockEl.textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
-    dateEl.textContent = now.toLocaleDateString(undefined, {
-      weekday: "long",
-      month: "long",
-      day: "numeric",
-    });
-  }
 
   function sync() {
     if (!overlayEl) return;
@@ -67,10 +49,7 @@
     if (emailToast) emailToast.hidden = true;
     if (global.VolumeControl) global.VolumeControl.togglePopover(false);
     overlayEl.hidden = false;
-    updateClock();
     sync();
-    clearInterval(clockTimer);
-    clockTimer = setInterval(updateClock, 1000);
     const loginBtn = document.getElementById("lockscreen-login-btn");
     if (loginBtn) loginBtn.focus();
   }
@@ -78,16 +57,12 @@
   function unlock() {
     if (!overlayEl) return;
     overlayEl.hidden = true;
-    clearInterval(clockTimer);
-    clockTimer = null;
     if (typeof unlockHandler === "function") unlockHandler();
   }
 
   function init({ onPowerOff, onUnlock } = {}) {
     overlayEl = document.getElementById("lockscreen-overlay");
     wpImgEl = document.getElementById("lockscreen-wallpaper-img");
-    clockEl = document.getElementById("lockscreen-clock");
-    dateEl = document.getElementById("lockscreen-date");
     avatarImgEl = document.getElementById("lockscreen-avatar-img");
     batBadgeEl = document.getElementById("lockscreen-bat-text");
     netBadgeEl = document.getElementById("lockscreen-net-text");

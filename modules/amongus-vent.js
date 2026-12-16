@@ -336,7 +336,8 @@
     ventMask.style.opacity = "0";
     ventMask.style.transform = "translate(-50%, -50%) scale(0.35)";
 
-    const startX = Math.min(vw - 44, Math.max(cx + 150, vw * 0.22));
+    const isCompact = vw <= 520;
+    const startX = Math.min(vw - 38, Math.max(cx + (isCompact ? 96 : 150), vw * 0.28));
     const startY = vh + 38;
     const endX = cx + 12;
     const endY = cy + 28;

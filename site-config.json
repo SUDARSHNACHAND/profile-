@@ -20,10 +20,11 @@
   "notification": {
     "title": "Run these commands",
     "commands": [
-      "whoami",
-      "email",
-      "cat resume",
-      "execute"
+      "git clone portfolio",
+      "sudhanfetch",
+      "projects",
+      "skills",
+      "resume"
     ],
     "speed": 5,
     "startDelayMs": 450,

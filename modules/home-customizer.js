@@ -68,9 +68,10 @@
     const w = canvasEl ? canvasEl.clientWidth : 800;
     const h = canvasEl ? canvasEl.clientHeight : 600;
     const prefs = global.DashPrefs.get();
-    const isSmall = window.innerWidth <= 640;
-    const stepX = isSmall ? 82 : 102;
-    const stepY = isSmall ? 92 : 100;
+    const isSmall = window.innerWidth <= 760;
+    const tileW = isSmall ? 74 : 80;
+    const stepX = isSmall ? 80 : 102;
+    const stepY = isSmall ? 90 : 100;
     const padX = isSmall ? 8 : 14;
     const padY = isSmall ? 8 : 12;
 
@@ -79,7 +80,7 @@
 
     const autoCols = clamp(Math.floor(availW / stepX), 3, 9);
     const cols = prefs.gridCols > 0 ? clamp(prefs.gridCols, 2, 10) : autoCols;
-    const effectiveStepX = Math.max(76, Math.floor(availW / cols));
+    const effectiveStepX = Math.max(tileW + 2, Math.floor(availW / cols));
 
     const maxCell = shortcuts.reduce(
       (max, item, idx) => Math.max(max, Number.isInteger(item.gridCell) ? item.gridCell : idx),
@@ -91,6 +92,7 @@
     return {
       cols,
       rows,
+      tileW,
       stepX: effectiveStepX,
       stepY,
       padX,
@@ -106,10 +108,11 @@
   function getCellCoords(cellIndex, metrics) {
     const col = cellIndex % metrics.cols;
     const row = Math.floor(cellIndex / metrics.cols);
+    const tileW = metrics.tileW || 80;
     return {
       col,
       row,
-      x: metrics.padX + col * metrics.stepX + Math.max(0, Math.round((metrics.stepX - 80) / 2)),
+      x: metrics.padX + col * metrics.stepX + Math.max(0, Math.round((metrics.stepX - tileW) / 2)),
       y: metrics.padY + row * metrics.stepY,
     };
   }
@@ -962,10 +965,16 @@
     let resizeTimer = null;
     window.addEventListener("resize", () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => render(), 80);
+      resizeTimer = setTimeout(() => {
+        if (shortcutsHostEl) shortcutsHostEl.classList.remove("is-revealing");
+        render();
+      }, 80);
     });
 
-    global.DashPrefs.subscribe(() => render());
+    global.DashPrefs.subscribe(() => {
+      if (shortcutsHostEl) shortcutsHostEl.classList.remove("is-revealing");
+      render();
+    });
     render();
   }
 

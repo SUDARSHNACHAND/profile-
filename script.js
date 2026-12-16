@@ -107,26 +107,16 @@
   const winMaximizeBtn = document.getElementById("win-maximize");
   const winCloseBtn = document.getElementById("win-close");
 
-  const terminalBody = document.getElementById("terminal-body");
-  const terminalHistory = document.getElementById("terminal-history");
-  const terminalInput = document.getElementById("terminal-input");
-  const activePromptHeader = document.getElementById("active-prompt-header");
-  const promptUserEl = document.getElementById("prompt-user");
-  const promptDirEl = document.getElementById("prompt-dir");
-  const promptBranchEl = document.getElementById("prompt-branch");
-  const promptPrefixEl = document.getElementById("prompt-prefix");
+  const termWins = document.getElementById("term-wins");
+  const termChips = document.getElementById("term-chips");
   const windowTitleEl = document.querySelector(".window-title");
-  const typedBeforeEl = document.getElementById("typed-before");
-  const blockCursorEl = document.getElementById("block-cursor");
-  const typedAfterEl = document.getElementById("typed-after");
-  const rpillStatusIcon = document.getElementById("rpill-status-icon");
 
-  const commandHistory = [];
-  let historyIndex = -1;
   let lastCalendarKey = "";
   let lastCommandSuccess = true;
   let isSudoPinMode = false;
   let isVerifyingPin = false;
+  let mainSession = null;
+  let activeSession = null;
 
   function track(type, detail = "") {
     if (window.SiteSync && typeof window.SiteSync.trackEvent === "function") {
@@ -283,6 +273,7 @@
   }
 
   let pendingBootVentEnter = true;
+  let shortcutRevealTimer = null;
 
   function showTerminalNow() {
     const wasTerminalVisible =
@@ -291,6 +282,7 @@
       (!window.LockScreenManager || !window.LockScreenManager.isLocked());
     if (dashboardPanel) dashboardPanel.hidden = true;
     terminalWindow.hidden = false;
+    clearTimeout(shortcutRevealTimer);
     if (desktopShortcutsEl) desktopShortcutsEl.classList.remove("is-revealing");
     syncTopNavActive();
     focusTerminal();
@@ -330,9 +322,13 @@
     if (dashboardPanel) dashboardPanel.hidden = true;
     terminalWindow.hidden = true;
     if (desktopShortcutsEl) {
+      clearTimeout(shortcutRevealTimer);
       desktopShortcutsEl.classList.remove("is-revealing");
       void desktopShortcutsEl.offsetWidth;
       desktopShortcutsEl.classList.add("is-revealing");
+      shortcutRevealTimer = setTimeout(() => {
+        desktopShortcutsEl.classList.remove("is-revealing");
+      }, 420);
     }
     syncTopNavActive();
     if (window.HomeCustomizer && typeof window.HomeCustomizer.render === "function") {
@@ -822,18 +818,77 @@
         closeDashboard();
       } else if (window.HomeCustomizer && window.HomeCustomizer.isEditMode()) {
         window.HomeCustomizer.setEditMode(false);
-      } else if (isSudoPinMode && !isVerifyingPin) {
-        appendPinLine(`${terminalInput.value.replace(/./g, "•")}^C`);
-        exitSudoPinMode(false);
+      } else if (isSudoPinMode && !isVerifyingPin && activeSession) {
+        activeSession.cancelPin();
       }
     }
   });
 
   // ===========================
-  // Interactive Terminal Logic
+  // Interactive Multi-Terminal Engine (Resume Demo Architecture)
   // ===========================
-  function focusTerminal() {
-    if (
+  const BRANCH_SVG =
+    '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="4" cy="3" r="1.8"/><circle cx="4" cy="13" r="1.8"/><circle cx="12" cy="5" r="1.8"/><path d="M4 5v6M12 7c0 3-8 1-8 4"/></svg>';
+  const DEMO_CHIPS = [
+    "git clone portfolio",
+    "sudhanfetch",
+    "summary",
+    "education",
+    "skills",
+    "projects",
+    "experience",
+    "certs",
+    "contact",
+    "resume --all",
+    "resume",
+    "help",
+  ];
+  const SWATCH_COLORS = [
+    "#ff6b6b",
+    "#e8bf6a",
+    "#8fd47c",
+    "#6aa6ff",
+    "#c792ea",
+    "#5fd3c8",
+    "#d9dce3",
+  ];
+  const WORKSTATION_COMMANDS = [
+    "execute",
+    "dashboard",
+    "home",
+    "wallpaper",
+    "lock",
+    "battery",
+    "network",
+    "theme dark",
+    "theme light",
+    "sudo - sudarshnachand",
+  ];
+
+  function isCoarsePointer() {
+    return Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  }
+
+  function isReducedMotion() {
+    return Boolean(
+      document.documentElement.classList.contains("dash-reduce-motion") ||
+        (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    );
+  }
+
+  function sleepMs(ms) {
+    return new Promise((resolve) => setTimeout(resolve, isReducedMotion() ? 0 : ms));
+  }
+
+  function termEl(tag, cls, html) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (html !== undefined) node.innerHTML = html;
+    return node;
+  }
+
+  function canFocusTerminal() {
+    return (
       !terminalWindow.hidden &&
       (!dashboardPanel || dashboardPanel.hidden) &&
       exitModalBackdrop.hidden &&
@@ -841,260 +896,23 @@
       (!homeAppModalBackdrop || homeAppModalBackdrop.hidden) &&
       (!window.WallpaperManager || !window.WallpaperManager.isOpen()) &&
       (!window.LockScreenManager || !window.LockScreenManager.isLocked())
-    ) {
-      terminalInput.focus({ preventScroll: true });
-      syncCursorDisplay();
+    );
+  }
+
+  function syncActiveInputId(inputEl) {
+    const existing = document.getElementById("terminal-input");
+    if (existing && existing !== inputEl) {
+      existing.removeAttribute("id");
+    }
+    if (inputEl) {
+      inputEl.id = "terminal-input";
     }
   }
 
-  function syncCursorDisplay() {
-    const val = terminalInput.value;
-    const displayVal = isSudoPinMode ? "•".repeat(val.length) : val;
-    const pos =
-      typeof terminalInput.selectionStart === "number"
-        ? terminalInput.selectionStart
-        : displayVal.length;
-
-    typedBeforeEl.textContent = displayVal.slice(0, pos);
-    const charAtCursor = displayVal.slice(pos, pos + 1);
-    blockCursorEl.textContent = charAtCursor || "\u00a0";
-    typedAfterEl.textContent = displayVal.slice(pos + 1);
-  }
-
-  function updateRightStatusBadge(isSuccess) {
-    lastCommandSuccess = isSuccess;
-    rpillStatusIcon.textContent = isSuccess ? "✓" : "✗";
-    rpillStatusIcon.classList.toggle("is-error", !isSuccess);
-  }
-
-  function createSvgElement(tag, attrs) {
-    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    for (const [key, value] of Object.entries(attrs)) {
-      el.setAttribute(key, value);
+  function focusTerminal() {
+    if (canFocusTerminal() && activeSession) {
+      activeSession.focus();
     }
-    return el;
-  }
-
-  function buildPromptHeader(showSuccess) {
-    const topRow = document.createElement("div");
-    topRow.className = "prompt-top-row";
-
-    const powerline = document.createElement("div");
-    powerline.className = "prompt-powerline";
-
-    const userSpan = document.createElement("span");
-    userSpan.className = "pl-user";
-    userSpan.textContent = `${PROFILE.promptHost}:`;
-
-    const dirSpan = document.createElement("span");
-    dirSpan.className = "pl-seg pl-dir";
-    dirSpan.textContent = PROFILE.promptDir;
-
-    const arrow1 = document.createElement("span");
-    arrow1.className = "pl-arrow pl-arrow-dir-git";
-    arrow1.setAttribute("aria-hidden", "true");
-    const svg1 = createSvgElement("svg", {
-      viewBox: "0 0 10 22",
-      preserveAspectRatio: "none",
-    });
-    svg1.appendChild(
-      createSvgElement("polygon", { points: "0,0 10,11 0,22", fill: "currentColor" })
-    );
-    arrow1.appendChild(svg1);
-
-    const branchSpan = document.createElement("span");
-    branchSpan.className = "pl-seg pl-branch";
-    const branchSvg = createSvgElement("svg", {
-      class: "git-branch-icon",
-      viewBox: "0 0 16 16",
-      width: "12",
-      height: "12",
-      fill: "none",
-      "aria-hidden": "true",
-    });
-    branchSvg.appendChild(
-      createSvgElement("circle", {
-        cx: "5",
-        cy: "4",
-        r: "1.6",
-        stroke: "currentColor",
-        "stroke-width": "1.4",
-      })
-    );
-    branchSvg.appendChild(
-      createSvgElement("circle", {
-        cx: "5",
-        cy: "12",
-        r: "1.6",
-        stroke: "currentColor",
-        "stroke-width": "1.4",
-      })
-    );
-    branchSvg.appendChild(
-      createSvgElement("circle", {
-        cx: "11",
-        cy: "6.5",
-        r: "1.6",
-        stroke: "currentColor",
-        "stroke-width": "1.4",
-      })
-    );
-    branchSvg.appendChild(
-      createSvgElement("path", {
-        d: "M5 5.6V10.4M5 10.4C5 8.5 11 9.5 11 8.1",
-        stroke: "currentColor",
-        "stroke-width": "1.4",
-        "stroke-linecap": "round",
-      })
-    );
-    const branchText = document.createElement("span");
-    branchText.textContent = PROFILE.promptBranch;
-    branchSpan.appendChild(branchSvg);
-    branchSpan.appendChild(branchText);
-
-    const arrow2 = document.createElement("span");
-    arrow2.className = "pl-arrow pl-arrow-git-end";
-    arrow2.setAttribute("aria-hidden", "true");
-    const svg2 = createSvgElement("svg", {
-      viewBox: "0 0 10 22",
-      preserveAspectRatio: "none",
-    });
-    svg2.appendChild(
-      createSvgElement("polygon", { points: "0,0 10,11 0,22", fill: "currentColor" })
-    );
-    arrow2.appendChild(svg2);
-
-    powerline.append(userSpan, dirSpan, arrow1, branchSpan, arrow2);
-
-    // Right status pill
-    const rightPill = document.createElement("div");
-    rightPill.className = "right-status-pill";
-    rightPill.setAttribute("aria-hidden", "true");
-
-    const leftCap = document.createElement("span");
-    leftCap.className = "rpill-left-cap";
-    const capSvg = createSvgElement("svg", {
-      viewBox: "0 0 10 22",
-      preserveAspectRatio: "none",
-    });
-    capSvg.appendChild(
-      createSvgElement("polygon", { points: "10,0 0,11 10,22", fill: "currentColor" })
-    );
-    leftCap.appendChild(capSvg);
-
-    const content = document.createElement("span");
-    content.className = "rpill-content";
-
-    const clockSvg = createSvgElement("svg", {
-      class: "rpill-clock",
-      viewBox: "0 0 16 16",
-      width: "12",
-      height: "12",
-      fill: "none",
-    });
-    clockSvg.appendChild(
-      createSvgElement("circle", {
-        cx: "8",
-        cy: "8",
-        r: "5.5",
-        stroke: "currentColor",
-        "stroke-width": "1.3",
-      })
-    );
-    clockSvg.appendChild(
-      createSvgElement("path", {
-        d: "M8 5V8.3L10.3 9.7",
-        stroke: "currentColor",
-        "stroke-width": "1.3",
-        "stroke-linecap": "round",
-      })
-    );
-
-    const codeSvg = createSvgElement("svg", {
-      class: "rpill-code",
-      viewBox: "0 0 16 16",
-      width: "12",
-      height: "12",
-      fill: "none",
-    });
-    codeSvg.appendChild(
-      createSvgElement("path", {
-        d: "M5.5 5L2.5 8L5.5 11M10.5 5L13.5 8L10.5 11",
-        stroke: "currentColor",
-        "stroke-width": "1.4",
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round",
-      })
-    );
-
-    const checkSpan = document.createElement("span");
-    checkSpan.className = showSuccess ? "rpill-check" : "rpill-check is-error";
-    checkSpan.textContent = showSuccess ? "✓" : "✗";
-
-    content.append(clockSvg, codeSvg, checkSpan);
-    rightPill.append(leftCap, content);
-
-    topRow.append(powerline, rightPill);
-    return topRow;
-  }
-
-  function createWhoamiOutput() {
-    const out = document.createElement("div");
-    out.className = "cmd-output";
-
-    const card = document.createElement("div");
-    card.className = "whoami-card";
-
-    const rows = [
-      ["NAME :", PROFILE.name],
-      ["DOB  :", PROFILE.dob],
-    ];
-
-    for (const [label, value] of rows) {
-      const row = document.createElement("div");
-      row.className = "whoami-row";
-
-      const keyEl = document.createElement("span");
-      keyEl.className = "whoami-key";
-      keyEl.textContent = label;
-
-      const valEl = document.createElement("span");
-      valEl.className = "whoami-val";
-      valEl.textContent = value;
-
-      row.append(keyEl, valEl);
-      card.appendChild(row);
-    }
-
-    out.appendChild(card);
-    return out;
-  }
-
-  function appendHistoryEntry(rawCommand, outputNode, promptStatusSuccess) {
-    const entry = document.createElement("div");
-    entry.className = "history-entry";
-
-    entry.appendChild(buildPromptHeader(promptStatusSuccess));
-
-    const cmdRow = document.createElement("div");
-    cmdRow.className = "prompt-input-row";
-
-    const dollar = document.createElement("span");
-    dollar.className = "prompt-dollar";
-    dollar.textContent = "$";
-
-    const text = document.createElement("span");
-    text.className = "typed-text";
-    text.textContent = rawCommand;
-
-    cmdRow.append(dollar, text);
-    entry.appendChild(cmdRow);
-
-    if (outputNode) {
-      entry.appendChild(outputNode);
-    }
-
-    terminalHistory.appendChild(entry);
   }
 
   function createExecuteOutput() {
@@ -1122,11 +940,31 @@
     return out;
   }
 
+  function createResumeDownloadNode(dl) {
+    const out = document.createElement("div");
+    out.className = "cmd-output";
+
+    const card = document.createElement("div");
+    card.className = "execute-card";
+
+    const status = document.createElement("span");
+    status.className = "execute-status";
+    status.textContent = "download --> ";
+
+    const dlLink = document.createElement("a");
+    dlLink.className = "execute-link";
+    dlLink.href = dl.href;
+    dlLink.download = dl.filename;
+    dlLink.textContent = `${dl.filename} ↓`;
+
+    card.append(status, dlLink);
+    out.appendChild(card);
+    return out;
+  }
+
   function navigateToPortfolioSmooth() {
-    const reduced =
-      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const curtain = document.getElementById("page-transition-curtain");
-    if (!curtain || reduced) {
+    if (!curtain || isReducedMotion()) {
       window.location.href = EXECUTE_TARGET_URL;
       return;
     }
@@ -1134,70 +972,6 @@
     setTimeout(() => {
       window.location.href = EXECUTE_TARGET_URL;
     }, 340);
-  }
-
-  function clearTerminal() {
-    terminalHistory.innerHTML = "";
-    updateRightStatusBadge(true);
-    terminalBody.scrollTop = 0;
-  }
-
-  function appendPinLine(maskedText, outputNode) {
-    const entry = document.createElement("div");
-    entry.className = "history-entry";
-
-    const row = document.createElement("div");
-    row.className = "prompt-input-row";
-
-    const label = document.createElement("span");
-    label.className = "prompt-dollar is-sudo-pwd";
-    label.textContent = "pwd:";
-
-    const val = document.createElement("span");
-    val.className = "typed-text";
-    val.textContent = maskedText;
-
-    row.append(label, val);
-    entry.appendChild(row);
-    if (outputNode) {
-      entry.appendChild(outputNode);
-    }
-    terminalHistory.appendChild(entry);
-  }
-
-  function enterSudoPinMode() {
-    isSudoPinMode = true;
-    if (activePromptHeader) {
-      activePromptHeader.hidden = true;
-    }
-    if (promptPrefixEl) {
-      promptPrefixEl.textContent = "pwd:";
-      promptPrefixEl.classList.add("is-sudo-pwd");
-    }
-    terminalInput.value = "";
-    terminalInput.maxLength = 6;
-    terminalInput.setAttribute("inputmode", "numeric");
-    syncCursorDisplay();
-    terminalBody.scrollTop = terminalBody.scrollHeight;
-  }
-
-  function exitSudoPinMode(wasSuccess) {
-    isSudoPinMode = false;
-    isVerifyingPin = false;
-    if (activePromptHeader) {
-      activePromptHeader.hidden = false;
-    }
-    if (promptPrefixEl) {
-      promptPrefixEl.textContent = "$";
-      promptPrefixEl.classList.remove("is-sudo-pwd");
-    }
-    terminalInput.value = "";
-    terminalInput.removeAttribute("maxlength");
-    terminalInput.removeAttribute("inputmode");
-    updateRightStatusBadge(wasSuccess);
-    syncCursorDisplay();
-    terminalBody.scrollTop = terminalBody.scrollHeight;
-    focusTerminal();
   }
 
   function createAdminLaunchOutput() {
@@ -1223,70 +997,6 @@
     return out;
   }
 
-  async function handleSudoPinSubmit(pin) {
-    const masked = "•".repeat(pin.length);
-    if (!/^\d{6}$/.test(pin)) {
-      const err = document.createElement("div");
-      err.className = "cmd-output cmd-error";
-      err.textContent = "sudo: please enter a 6-digit numeric PIN (or Ctrl+C to cancel).";
-      appendPinLine(masked, err);
-      terminalBody.scrollTop = terminalBody.scrollHeight;
-      return;
-    }
-
-    isVerifyingPin = true;
-    try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pin }),
-      });
-      const contentType = res.headers.get("content-type") || "";
-      if (!contentType.includes("application/json") || res.status === 404 || res.status === 405) {
-        const err = document.createElement("div");
-        err.className = "cmd-output cmd-error";
-        err.textContent =
-          "sudo: Admin login requires the local Node backend (`node server.js` at http://127.0.0.1:4173). Static hosting has no backend server.";
-        appendPinLine(masked, err);
-        exitSudoPinMode(false);
-        return;
-      }
-
-      const data = await res.json().catch(() => ({}));
-
-      if (res.ok && data.ok) {
-        appendPinLine(masked, createAdminLaunchOutput());
-        exitSudoPinMode(true);
-        const popup = window.open("/admin", "_blank", "noopener");
-        if (!popup) {
-          window.location.href = "/admin";
-        }
-        return;
-      }
-
-      const err = document.createElement("div");
-      err.className = "cmd-output cmd-error";
-      err.textContent = data.message || "Sorry, try again.";
-      appendPinLine(masked, err);
-
-      if (res.status === 429) {
-        exitSudoPinMode(false);
-      } else {
-        isVerifyingPin = false;
-        terminalBody.scrollTop = terminalBody.scrollHeight;
-        focusTerminal();
-      }
-    } catch (_err) {
-      const err = document.createElement("div");
-      err.className = "cmd-output cmd-error";
-      err.textContent =
-        "sudo: backend auth server unavailable. Start `node server.js` to unlock admin.";
-      appendPinLine(masked, err);
-      exitSudoPinMode(false);
-    }
-  }
-
   function findCustomCommand(cmdText) {
     if (!Array.isArray(PROFILE.customCommands)) return null;
     const target = cmdText.replace(/^\$+\s*/, "").trim().toLowerCase();
@@ -1300,370 +1010,568 @@
     );
   }
 
-  async function runCommand(rawInput) {
-    const trimmed = rawInput.trim();
-    const promptStatus = lastCommandSuccess;
-
-    if (trimmed === "") {
-      appendHistoryEntry(rawInput, null, promptStatus);
-      updateRightStatusBadge(true);
-      terminalBody.scrollTop = terminalBody.scrollHeight;
-      return;
+  function renderFetchCard(outEl, ascii) {
+    if (!window.ResumeCommands) return;
+    const c = window.ResumeCommands.card();
+    const fetchEl = termEl("div", "term-fetch");
+    if (ascii) {
+      const pre = termEl("pre", "term-art");
+      pre.textContent = c.art.join("\n");
+      fetchEl.append(pre);
+    } else {
+      const img = termEl("img", "term-face");
+      img.src = c.portrait;
+      img.alt = "Sudarshna Chand M S - Matrix ASCII portrait";
+      img.addEventListener("load", () => {
+        outEl.scrollTop = outEl.scrollHeight;
+      }, { once: true });
+      fetchEl.append(img);
     }
 
-    commandHistory.push(rawInput);
-    historyIndex = commandHistory.length;
-
-    if (trimmed === "whoami") {
-      track("command", "whoami");
-      const out = createWhoamiOutput();
-      const customWhoami = findCustomCommand("whoami");
-      if (customWhoami && customWhoami.output) {
-        const extra = document.createElement("div");
-        extra.className = "cmd-output custom-cmd-card";
-        extra.style.display = "block";
-        extra.style.width = "fit-content";
-        extra.style.marginTop = "6px";
-        extra.textContent = customWhoami.output;
-        out.appendChild(extra);
-      }
-      appendHistoryEntry(rawInput, out, promptStatus);
-      updateRightStatusBadge(true);
-      terminalBody.scrollTop = terminalBody.scrollHeight;
-      return;
-    }
-
-    if (trimmed === "uname -a" || trimmed === "uname") {
-      track("command", trimmed);
-      const unameOut = document.createElement("div");
-      unameOut.className = "cmd-output";
-      unameOut.textContent = trimmed === "uname" ? "Linux" : PROFILE.uname;
-      appendHistoryEntry(rawInput, unameOut, promptStatus);
-      updateRightStatusBadge(true);
-      terminalBody.scrollTop = terminalBody.scrollHeight;
-      return;
-    }
-
-    if (trimmed === "execute") {
-      track("command", "execute");
-      appendHistoryEntry(rawInput, createExecuteOutput(), promptStatus);
-      updateRightStatusBadge(true);
-      terminalBody.scrollTop = terminalBody.scrollHeight;
-      setTimeout(() => {
-        navigateToPortfolioSmooth();
-      }, 220);
-      return;
-    }
-
-    if (/^sudo\s*-\s*sudarshnachand$/i.test(trimmed)) {
-      track("command", "Sudo - Sudarshnachand");
-      const host = window.location.hostname || "";
-      if (host.endsWith(".github.io") || window.location.protocol === "file:") {
-        const info = document.createElement("div");
-        info.className = "cmd-output cmd-error";
-        info.textContent =
-          "sudo: Admin Dashboard & 6-digit PIN auth require running `node server.js` locally (http://127.0.0.1:4173). Static GitHub Pages has no server backend.";
-        appendHistoryEntry(rawInput, info, promptStatus);
-        updateRightStatusBadge(false);
-        terminalBody.scrollTop = terminalBody.scrollHeight;
-        return;
-      }
-      const info = document.createElement("div");
-      info.className = "cmd-output sudo-info";
-      info.textContent = "[sudo] authentication for Sudarshnachand (6-digit PIN required)";
-      appendHistoryEntry(rawInput, info, promptStatus);
-      updateRightStatusBadge(true);
-      enterSudoPinMode();
-      return;
-    }
-
-    if (trimmed === "clear") {
-      track("command", "clear");
-      clearTerminal();
-      return;
-    }
-
-    if (trimmed === "help") {
-      track("command", "help");
-      const out = document.createElement("div");
-      out.className = "cmd-output custom-cmd-card";
-      out.textContent = [
-        "Commands: whoami | email | cat resume | execute | uname -a",
-        "Device  : dashboard | home | wallpaper | lock | battery | network | theme dark|light | clear",
-      ].join("\n");
-      appendHistoryEntry(rawInput, out, promptStatus);
-      updateRightStatusBadge(true);
-      terminalBody.scrollTop = terminalBody.scrollHeight;
-      return;
-    }
-
-    if (trimmed === "dashboard") {
-      track("command", "dashboard");
-      const out = document.createElement("div");
-      out.className = "cmd-output";
-      out.textContent = "Opening Linux Smart Device Dashboard...";
-      appendHistoryEntry(rawInput, out, promptStatus);
-      updateRightStatusBadge(true);
-      terminalBody.scrollTop = terminalBody.scrollHeight;
-      openDashboard("all");
-      return;
-    }
-
-    if (trimmed === "home") {
-      track("command", "home");
-      const out = document.createElement("div");
-      out.className = "cmd-output";
-      out.textContent = "Switching to customizable Home Desktop...";
-      appendHistoryEntry(rawInput, out, promptStatus);
-      updateRightStatusBadge(true);
-      showHomeDesktopCommand();
-      return;
-    }
-
-    if (trimmed === "wallpaper") {
-      track("command", "wallpaper");
-      const out = document.createElement("div");
-      out.className = "cmd-output";
-      out.textContent = "Opening Adaptive Cross-Device Wallpaper Manager...";
-      appendHistoryEntry(rawInput, out, promptStatus);
-      updateRightStatusBadge(true);
-      terminalBody.scrollTop = terminalBody.scrollHeight;
-      if (window.WallpaperManager) {
-        window.WallpaperManager.open({ initialDestination: "both" });
-      }
-      return;
-    }
-
-    if (trimmed === "lock") {
-      track("command", "lock");
-      const out = document.createElement("div");
-      out.className = "cmd-output";
-      out.textContent = "Locking Linux workstation session...";
-      appendHistoryEntry(rawInput, out, promptStatus);
-      updateRightStatusBadge(true);
-      terminalBody.scrollTop = terminalBody.scrollHeight;
-      if (window.LockScreenManager) {
-        window.LockScreenManager.lock();
-      }
-      return;
-    }
-
-    if (trimmed === "battery") {
-      track("command", "battery");
-      const b = window.BatteryMonitor ? window.BatteryMonitor.getState() : null;
-      const out = document.createElement("div");
-      out.className = "cmd-output custom-cmd-card";
-      out.textContent = b
-        ? `Battery : ${b.available ? `${b.levelPct}%` : "Unavailable"} | ${b.statusLabel} (${b.sourceLabel})`
-        : "Battery monitor module unavailable.";
-      appendHistoryEntry(rawInput, out, promptStatus);
-      updateRightStatusBadge(true);
-      terminalBody.scrollTop = terminalBody.scrollHeight;
-      return;
-    }
-
-    if (trimmed === "network") {
-      track("command", "network");
-      const n = window.NetworkMonitor ? window.NetworkMonitor.getState() : null;
-      const out = document.createElement("div");
-      out.className = "cmd-output custom-cmd-card";
-      if (n) {
-        const eff = n.info.effectiveType ? n.info.effectiveType.toUpperCase() : "Unavailable";
-        out.textContent = `Network : ${n.info.online ? "Online" : "Offline"} | Effective: ${eff} | Est. Speed: ↓ ${n.panel.downText} / ↑ ${n.panel.upText} (${n.panel.sourceText})`;
-      } else {
-        out.textContent = "Network monitor module unavailable.";
-      }
-      appendHistoryEntry(rawInput, out, promptStatus);
-      updateRightStatusBadge(true);
-      terminalBody.scrollTop = terminalBody.scrollHeight;
-      return;
-    }
-
-    if (/^theme\s+(dark|light)$/i.test(trimmed)) {
-      const nextTheme = trimmed.split(/\s+/)[1].toLowerCase();
-      if (window.DashPrefs) {
-        window.DashPrefs.update({ theme: nextTheme });
-      }
-      const out = document.createElement("div");
-      out.className = "cmd-output custom-cmd-card";
-      out.textContent = `Theme set to "${nextTheme}" (saved to LocalStorage).`;
-      appendHistoryEntry(rawInput, out, promptStatus);
-      updateRightStatusBadge(true);
-      terminalBody.scrollTop = terminalBody.scrollHeight;
-      return;
-    }
-
-    if (/^cat\s+resume$/i.test(trimmed)) {
-      track("command", "cat resume");
-      const out = document.createElement("div");
-      out.className = "cmd-output";
-
-      const card = document.createElement("div");
-      card.className = "execute-card";
-
-      const status = document.createElement("span");
-      status.className = "execute-status";
-      status.textContent = "download --> ";
-
-      const dlLink = document.createElement("a");
-      dlLink.className = "execute-link";
-      dlLink.href = "Sudarshna%20Chand%20M%20S%20-%20CV.pdf";
-      dlLink.download = "Sudarshna Chand M S - CV.pdf";
-      dlLink.textContent = "Sudarshna Chand M S - CV.pdf ↓";
-
-      card.append(status, dlLink);
-      out.appendChild(card);
-      appendHistoryEntry(rawInput, out, promptStatus);
-      updateRightStatusBadge(true);
-      terminalBody.scrollTop = terminalBody.scrollHeight;
-
-      const autoAnchor = document.createElement("a");
-      autoAnchor.href = "Sudarshna%20Chand%20M%20S%20-%20CV.pdf";
-      autoAnchor.download = "Sudarshna Chand M S - CV.pdf";
-      autoAnchor.style.display = "none";
-      document.body.appendChild(autoAnchor);
-      autoAnchor.click();
-      autoAnchor.remove();
-      return;
-    }
-
-    let customMatch = findCustomCommand(trimmed);
-    if (!customMatch && window.SiteSync && typeof window.SiteSync.fetchConfig === "function") {
-      const fresh = await window.SiteSync.fetchConfig(true);
-      if (fresh) {
-        applyTerminalConfig(fresh);
-        customMatch = findCustomCommand(trimmed);
-      }
-    }
-
-    if (customMatch) {
-      track("command", `custom:${customMatch.cmd}`);
-      const customEl = document.createElement("div");
-      customEl.className = "cmd-output custom-cmd-card";
-      customEl.textContent = customMatch.output;
-      appendHistoryEntry(rawInput, customEl, promptStatus);
-      updateRightStatusBadge(true);
-      terminalBody.scrollTop = terminalBody.scrollHeight;
-      return;
-    }
-
-    const commandToken = trimmed.split(/\s+/)[0];
-    track("command", `unknown:${commandToken}`);
-    const errorEl = document.createElement("div");
-    errorEl.className = "cmd-output cmd-error";
-    errorEl.textContent = `bash: ${commandToken}: command not found`;
-
-    appendHistoryEntry(rawInput, errorEl, promptStatus);
-    updateRightStatusBadge(false);
-    terminalBody.scrollTop = terminalBody.scrollHeight;
+    const info = termEl("div", "term-info");
+    const hostTitle = termEl("div", "t");
+    hostTitle.textContent = PROFILE.promptHost;
+    info.append(
+      hostTitle,
+      termEl("div", "term-dim", "-".repeat(24))
+    );
+    c.rows.forEach(([k, v]) => {
+      const row = termEl("div");
+      const keySpan = termEl("span", "k");
+      keySpan.textContent = k;
+      row.append(keySpan, document.createTextNode(`: ${v}`));
+      info.append(row);
+    });
+    const sw = termEl("div", "term-sw");
+    SWATCH_COLORS.forEach((hex) => {
+      const box = document.createElement("i");
+      box.style.background = hex;
+      sw.append(box);
+    });
+    info.append(sw);
+    fetchEl.append(info);
+    outEl.append(fetchEl);
   }
 
-  terminalInput.addEventListener("input", () => {
-    if (isSudoPinMode) {
-      terminalInput.value = terminalInput.value.replace(/\D/g, "").slice(0, 6);
+  function createTerminalSession(cwd, child) {
+    const sessionCwd = cwd || PROFILE.promptDir;
+    const win = termEl("section", `term-win${child ? " is-child" : ""}`);
+    if (child) {
+      const bar = termEl("div", "term-bar");
+      const titleSpan = termEl("span", "term-bar-title");
+      titleSpan.textContent = `${PROFILE.promptHost}: ${sessionCwd}`;
+      const ctl = termEl(
+        "span",
+        "term-ctl",
+        '<i>–</i><i>▢</i><button type="button" class="term-x" aria-label="Close terminal">✕</button>'
+      );
+      bar.append(titleSpan, ctl);
+      win.append(bar);
     }
-    syncCursorDisplay();
-  });
-  terminalInput.addEventListener("keyup", syncCursorDisplay);
-  terminalInput.addEventListener("click", syncCursorDisplay);
+    const out = termEl("div", "term-out");
+    const st = termEl("div", "term-st", '<span>◷</span><span>‹›</span><span class="ok">✓</span>');
+    st.setAttribute("aria-hidden", "true");
+    win.append(st, out);
+    termWins.append(win);
 
-  terminalInput.addEventListener("focus", () => {
-    terminalBody.classList.add("is-focused");
-    syncCursorDisplay();
-  });
+    const hist = [];
+    let hi = 0;
+    let inp = null;
+    let busy = false;
 
-  terminalInput.addEventListener("blur", () => {
-    terminalBody.classList.remove("is-focused");
-  });
+    const down = () => {
+      out.scrollTop = out.scrollHeight;
+    };
 
-  terminalInput.addEventListener("keydown", (e) => {
-    if (isVerifyingPin) {
-      e.preventDefault();
-      return;
-    }
+    const line = (text, cls) => {
+      const div = termEl("div", cls || "");
+      div.textContent = text || "\u00a0";
+      out.append(div);
+      return div;
+    };
 
-    if (e.key === "Enter") {
-      e.preventDefault();
-      const raw = terminalInput.value;
-      terminalInput.value = "";
-      syncCursorDisplay();
+    const status = (ok) => {
+      lastCommandSuccess = ok;
+      const badge = st.lastChild;
+      badge.textContent = ok ? "✓" : "✗";
+      badge.className = ok ? "ok" : "bad";
+    };
 
-      if (isSudoPinMode) {
-        handleSudoPinSubmit(raw);
-      } else {
-        runCommand(raw);
-        syncCursorDisplay();
-        terminalBody.scrollTop = terminalBody.scrollHeight;
+    function prompt({ skipFocus = false } = {}) {
+      if (inp && inp.id === "terminal-input") {
+        inp.removeAttribute("id");
       }
-      return;
-    }
+      const pl = termEl("div", "term-pl");
+      const l1 = termEl("div", "term-l1");
+      const uh = termEl("span", "term-uh");
+      uh.textContent = `${PROFILE.promptHost}:`;
+      const segDir = termEl("span", "term-seg b");
+      segDir.textContent = sessionCwd;
+      const segBranch = termEl("span", "term-seg y", BRANCH_SVG);
+      const branchText = document.createElement("span");
+      branchText.textContent = PROFILE.promptBranch;
+      segBranch.append(branchText);
+      l1.append(uh, segDir, segBranch);
 
-    if (e.ctrlKey && (e.key === "l" || e.key === "L")) {
-      e.preventDefault();
-      if (!isSudoPinMode) {
-        clearTerminal();
-      }
-      return;
-    }
-
-    if (e.ctrlKey && (e.key === "c" || e.key === "C")) {
-      e.preventDefault();
+      const l2 = termEl("div", "term-l2");
+      const prefix = termEl("span", `term-prefix${isSudoPinMode ? " is-sudo-pwd" : ""}`);
+      prefix.textContent = isSudoPinMode ? "pwd:" : "$";
+      const nextInput = document.createElement("input");
+      nextInput.type = isSudoPinMode ? "password" : "text";
+      nextInput.setAttribute("aria-label", isSudoPinMode ? "6-digit sudo PIN" : "Terminal command");
+      nextInput.setAttribute("autocomplete", "off");
+      nextInput.setAttribute("autocorrect", "off");
+      nextInput.setAttribute("autocapitalize", "off");
+      nextInput.spellcheck = false;
+      nextInput.setAttribute("enterkeyhint", "go");
       if (isSudoPinMode) {
-        appendPinLine(`${"•".repeat(terminalInput.value.length)}^C`);
-        exitSudoPinMode(false);
+        nextInput.maxLength = 6;
+        nextInput.setAttribute("inputmode", "numeric");
+      }
+
+      l2.append(prefix, nextInput);
+      pl.append(l1, l2);
+      out.append(pl);
+      inp = nextInput;
+      if (activeSession === api) {
+        syncActiveInputId(inp);
+      }
+      down();
+
+      inp.addEventListener("input", () => {
+        if (isSudoPinMode) {
+          inp.value = inp.value.replace(/\D/g, "").slice(0, 6);
+        }
+      });
+      inp.addEventListener("keydown", onKey);
+      if (!skipFocus && !isCoarsePointer() && activeSession === api && canFocusTerminal()) {
+        inp.focus({ preventScroll: true });
+      }
+    }
+
+    async function submitPin(rawPin) {
+      if (busy || !inp || isVerifyingPin) return;
+      busy = true;
+      const pin = String(rawPin || "").trim();
+      inp.value = "•".repeat(pin.length);
+      inp.readOnly = true;
+      inp.removeEventListener("keydown", onKey);
+
+      if (!/^\d{6}$/.test(pin)) {
+        line("sudo: please enter a 6-digit numeric PIN (or Ctrl+C to cancel).", "cmd-output term-err");
+        status(false);
+        busy = false;
+        prompt();
+        down();
         return;
       }
-      const interrupted = `${terminalInput.value}^C`;
-      appendHistoryEntry(interrupted, null, lastCommandSuccess);
-      terminalInput.value = "";
-      updateRightStatusBadge(false);
-      syncCursorDisplay();
-      terminalBody.scrollTop = terminalBody.scrollHeight;
-      return;
-    }
 
-    if (isSudoPinMode) {
-      return;
-    }
+      isVerifyingPin = true;
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin }),
+        });
+        const contentType = res.headers.get("content-type") || "";
+        if (!contentType.includes("application/json") || res.status === 404 || res.status === 405) {
+          line(
+            "sudo: Admin login requires the local Node backend (`node server.js` at http://127.0.0.1:4173). Static hosting has no backend server.",
+            "cmd-output term-err"
+          );
+          isSudoPinMode = false;
+          status(false);
+          return;
+        }
 
-    if (e.key === "ArrowUp") {
-      e.preventDefault();
-      if (commandHistory.length === 0) return;
-      if (historyIndex > 0) {
-        historyIndex -= 1;
-      } else {
-        historyIndex = 0;
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          out.append(createAdminLaunchOutput());
+          isSudoPinMode = false;
+          status(true);
+          const popup = window.open("/admin", "_blank", "noopener");
+          if (!popup) {
+            window.location.href = "/admin";
+          }
+          return;
+        }
+
+        line(data.message || "Sorry, try again.", "cmd-output term-err");
+        status(false);
+        if (res.status === 429) {
+          isSudoPinMode = false;
+        }
+      } catch (_err) {
+        line(
+          "sudo: backend auth server unavailable. Start `node server.js` to unlock admin.",
+          "cmd-output term-err"
+        );
+        isSudoPinMode = false;
+        status(false);
+      } finally {
+        isVerifyingPin = false;
+        busy = false;
+        prompt();
+        down();
       }
-      terminalInput.value = commandHistory[historyIndex];
-      const len = terminalInput.value.length;
-      terminalInput.setSelectionRange(len, len);
-      syncCursorDisplay();
-      return;
     }
 
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      if (commandHistory.length === 0) return;
-      if (historyIndex < commandHistory.length - 1) {
-        historyIndex += 1;
-        terminalInput.value = commandHistory[historyIndex];
-      } else {
-        historyIndex = commandHistory.length;
-        terminalInput.value = "";
+    function cancelPin() {
+      if (!isSudoPinMode || !inp) return;
+      isSudoPinMode = false;
+      isVerifyingPin = false;
+      inp.type = "text";
+      inp.value = `${"•".repeat(inp.value.length)}^C`;
+      inp.readOnly = true;
+      inp.removeEventListener("keydown", onKey);
+      status(false);
+      prompt();
+      down();
+    }
+
+    function onKey(e) {
+      if (isVerifyingPin) {
+        e.preventDefault();
+        return;
       }
-      const len = terminalInput.value.length;
-      terminalInput.setSelectionRange(len, len);
-      syncCursorDisplay();
-    }
-  });
 
-  terminalBody.addEventListener("click", () => {
-    const selection = window.getSelection();
-    if (selection && selection.toString().length > 0) {
-      return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (isSudoPinMode) {
+          submitPin(inp.value);
+        } else {
+          api.exec(inp.value);
+        }
+        return;
+      }
+
+      if (e.ctrlKey && (e.key === "l" || e.key === "L")) {
+        e.preventDefault();
+        if (!isSudoPinMode) {
+          out.replaceChildren();
+          status(true);
+          prompt();
+        }
+        return;
+      }
+
+      if (e.ctrlKey && (e.key === "c" || e.key === "C")) {
+        e.preventDefault();
+        if (isSudoPinMode) {
+          cancelPin();
+          return;
+        }
+        inp.value = `${inp.value}^C`;
+        inp.readOnly = true;
+        inp.removeEventListener("keydown", onKey);
+        status(false);
+        prompt();
+        down();
+        return;
+      }
+
+      if (isSudoPinMode) return;
+
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (hi > 0) inp.value = hist[--hi];
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (hi < hist.length - 1) inp.value = hist[++hi];
+        else {
+          hi = hist.length;
+          inp.value = "";
+        }
+      } else if (e.key === "Tab") {
+        e.preventDefault();
+        const v = inp.value.trim().toLowerCase();
+        if (!v) return;
+        const allNames = Array.from(
+          new Set([
+            ...(window.ResumeCommands ? window.ResumeCommands.names() : []),
+            ...WORKSTATION_COMMANDS,
+          ])
+        );
+        const matches = allNames.filter((n) => n.startsWith(v));
+        if (matches.length === 1) {
+          inp.value = matches[0];
+        } else if (matches.length > 1) {
+          line(matches.join("   "), "term-dim");
+          down();
+        }
+      }
     }
-    focusTerminal();
-  });
+
+    async function handleBuiltinOrCustom(rawCmd) {
+      const trimmed = rawCmd.trim();
+      const lower = trimmed.toLowerCase();
+
+      if (lower === "execute") {
+        track("command", "execute");
+        out.append(createExecuteOutput());
+        setTimeout(() => {
+          navigateToPortfolioSmooth();
+        }, 220);
+        return { handled: true, ok: true };
+      }
+
+      if (/^sudo\s*-\s*sudarshnachand$/i.test(trimmed)) {
+        track("command", "Sudo - Sudarshnachand");
+        const host = window.location.hostname || "";
+        if (host.endsWith(".github.io") || window.location.protocol === "file:") {
+          line(
+            "sudo: Admin Dashboard & 6-digit PIN auth require running `node server.js` locally (http://127.0.0.1:4173). Static GitHub Pages has no server backend.",
+            "cmd-output term-err"
+          );
+          return { handled: true, ok: false };
+        }
+        line("[sudo] authentication for Sudarshnachand (6-digit PIN required)", "cmd-output sudo-info");
+        isSudoPinMode = true;
+        return { handled: true, ok: true };
+      }
+
+      if (lower === "uname -a" || lower === "uname") {
+        track("command", lower);
+        line(lower === "uname" ? "Linux" : PROFILE.uname);
+        return { handled: true, ok: true };
+      }
+
+      if (lower === "dashboard") {
+        track("command", "dashboard");
+        line("Opening Linux Smart Device Dashboard...");
+        openDashboard("all");
+        return { handled: true, ok: true };
+      }
+
+      if (lower === "home") {
+        track("command", "home");
+        line("Switching to customizable Home Desktop...");
+        showHomeDesktopCommand();
+        return { handled: true, ok: true };
+      }
+
+      if (lower === "wallpaper") {
+        track("command", "wallpaper");
+        line("Opening Adaptive Cross-Device Wallpaper Manager...");
+        if (window.WallpaperManager) {
+          window.WallpaperManager.open({ initialDestination: "both" });
+        }
+        return { handled: true, ok: true };
+      }
+
+      if (lower === "lock") {
+        track("command", "lock");
+        line("Locking Linux workstation session...");
+        if (window.LockScreenManager) {
+          window.LockScreenManager.lock();
+        }
+        return { handled: true, ok: true };
+      }
+
+      if (lower === "battery") {
+        track("command", "battery");
+        const b = window.BatteryMonitor ? window.BatteryMonitor.getState() : null;
+        line(
+          b
+            ? `Battery : ${b.available ? `${b.levelPct}%` : "Unavailable"} | ${b.statusLabel} (${b.sourceLabel})`
+            : "Battery monitor module unavailable."
+        );
+        return { handled: true, ok: true };
+      }
+
+      if (lower === "network") {
+        track("command", "network");
+        const n = window.NetworkMonitor ? window.NetworkMonitor.getState() : null;
+        if (n) {
+          const eff = n.info.effectiveType ? n.info.effectiveType.toUpperCase() : "Unavailable";
+          line(
+            `Network : ${n.info.online ? "Online" : "Offline"} | Effective: ${eff} | Est. Speed: ↓ ${n.panel.downText} / ↑ ${n.panel.upText} (${n.panel.sourceText})`
+          );
+        } else {
+          line("Network monitor module unavailable.");
+        }
+        return { handled: true, ok: true };
+      }
+
+      if (/^theme\s+(dark|light)$/i.test(trimmed)) {
+        const nextTheme = trimmed.split(/\s+/)[1].toLowerCase();
+        if (window.DashPrefs) {
+          window.DashPrefs.update({ theme: nextTheme });
+        }
+        line(`Theme set to "${nextTheme}" (saved to LocalStorage).`);
+        return { handled: true, ok: true };
+      }
+
+      return { handled: false };
+    }
+
+    const api = {
+      win,
+      out,
+      cancelPin,
+      focus() {
+        activeSession = api;
+        syncActiveInputId(inp);
+        if (!isCoarsePointer() && inp && canFocusTerminal()) {
+          inp.focus({ preventScroll: true });
+        }
+      },
+      refreshPromptMeta() {
+        const dirSeg = win.querySelector(".term-l1:last-child .term-seg.b");
+        const uhEl = win.querySelector(".term-l1:last-child .term-uh");
+        const brEl = win.querySelector(".term-l1:last-child .term-seg.y span");
+        if (uhEl) uhEl.textContent = `${PROFILE.promptHost}:`;
+        if (dirSeg && !child) dirSeg.textContent = PROFILE.promptDir;
+        if (brEl) brEl.textContent = PROFILE.promptBranch;
+      },
+      async exec(rawCmd) {
+        if (busy || !inp) return;
+        busy = true;
+        const cmd = String(rawCmd ?? "");
+        inp.value = cmd;
+        inp.readOnly = true;
+        inp.removeEventListener("keydown", onKey);
+
+        const trimmed = cmd.trim();
+        if (trimmed) {
+          hist.push(cmd);
+          hi = hist.length;
+        }
+
+        if (!trimmed) {
+          status(true);
+          busy = false;
+          prompt();
+          down();
+          return;
+        }
+
+        let ok = true;
+        const special = await handleBuiltinOrCustom(trimmed);
+        if (special.handled) {
+          ok = special.ok;
+          status(ok);
+          busy = false;
+          prompt();
+          down();
+          return;
+        }
+
+        const r = window.ResumeCommands ? window.ResumeCommands.run(cmd) : { notFound: true, lines: [] };
+        if (r.clear) {
+          out.replaceChildren();
+          status(true);
+          busy = false;
+          prompt();
+          down();
+          return;
+        }
+
+        if (r.notFound) {
+          let customMatch = findCustomCommand(trimmed);
+          if (!customMatch && window.SiteSync && typeof window.SiteSync.fetchConfig === "function") {
+            const fresh = await window.SiteSync.fetchConfig(true);
+            if (fresh) {
+              applyTerminalConfig(fresh);
+              customMatch = findCustomCommand(trimmed);
+            }
+          }
+          if (customMatch) {
+            track("command", `custom:${customMatch.cmd}`);
+            line(customMatch.output, "cmd-output custom-cmd-card");
+            status(true);
+            busy = false;
+            prompt();
+            down();
+            return;
+          }
+        }
+
+        const bad = Boolean(r.notFound) || /^(command not found|fatal:)/.test(r.lines[0] || "");
+        track("command", trimmed.split(/\s+/)[0]);
+
+        if (r.clone) {
+          for (const l of r.lines) {
+            line(l, "term-dim");
+            down();
+            await sleepMs(260);
+          }
+          const childSession = createTerminalSession(r.cwd, true);
+          status(true);
+          busy = false;
+          prompt({ skipFocus: true });
+          activeSession = childSession;
+          await sleepMs(200);
+          childSession.exec("sudhanfetch");
+          return;
+        }
+
+        r.lines.forEach((l) => line(l, l.startsWith("──") ? "term-head" : bad ? "term-err" : ""));
+        if (r.download) {
+          out.append(createResumeDownloadNode(r.download));
+        }
+        if (r.card) {
+          renderFetchCard(out, r.ascii);
+        }
+
+        status(!bad);
+        busy = false;
+        prompt();
+        down();
+      },
+    };
+
+    win.addEventListener("pointerdown", () => {
+      activeSession = api;
+      syncActiveInputId(inp);
+    });
+
+    if (child) {
+      const closeChildBtn = win.querySelector(".term-x");
+      if (closeChildBtn) {
+        closeChildBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (isSudoPinMode) isSudoPinMode = false;
+          win.remove();
+          if (mainSession) {
+            activeSession = mainSession;
+            mainSession.focus();
+          }
+        });
+      }
+    }
+
+    out.addEventListener("click", () => {
+      const selection = window.getSelection();
+      if (selection && selection.toString().length > 0) return;
+      api.focus();
+    });
+
+    activeSession = api;
+    prompt();
+    return api;
+  }
+
+  function initDemoTerminal() {
+    if (!termWins || !termChips) return;
+    mainSession = createTerminalSession(PROFILE.promptDir, false);
+    const hint = termEl("div", "term-dim", "Type  git clone portfolio  or tap a command below.");
+    mainSession.out.prepend(hint);
+
+    termChips.innerHTML = "";
+    DEMO_CHIPS.forEach((cmd, idx) => {
+      const btn = termEl("button", idx === 0 ? "hot" : "");
+      btn.type = "button";
+      btn.textContent = cmd;
+      btn.addEventListener("click", () => {
+        if (activeSession) activeSession.exec(cmd);
+      });
+      termChips.append(btn);
+    });
+  }
+
+  initDemoTerminal();
 
   function applyTerminalConfig(cfg) {
     if (!cfg || !cfg.terminal) return;
@@ -1676,9 +1584,7 @@
     if (t.promptBranch) PROFILE.promptBranch = t.promptBranch;
     if (Array.isArray(t.customCommands)) PROFILE.customCommands = t.customCommands;
 
-    if (promptUserEl) promptUserEl.textContent = `${PROFILE.promptHost}:`;
-    if (promptDirEl) promptDirEl.textContent = PROFILE.promptDir;
-    if (promptBranchEl) promptBranchEl.textContent = PROFILE.promptBranch;
+    if (mainSession) mainSession.refreshPromptMeta();
 
     const fullTitle = `${PROFILE.promptHost}: ${PROFILE.promptDir}`;
     if (windowTitleEl) windowTitleEl.textContent = fullTitle;

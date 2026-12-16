@@ -866,11 +866,8 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (
-    relPath.startsWith("mascot-setup/") &&
-    /\.(png|jpe?g|svg|css|js)$/i.test(relPath)
-  ) {
-    serveSubdirAsset("mascot-setup");
+  if (/^assets\/[A-Za-z0-9_-]+\.(png|jpe?g|svg|webp)$/i.test(relPath)) {
+    serveSubdirAsset("assets");
     return;
   }
 

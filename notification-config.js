@@ -5,7 +5,7 @@
  */
 window.notificationConfig = {
   title: "Run these commands",
-  commands: ["whoami", "email", "cat resume", "execute"],
+  commands: ["git clone portfolio", "sudhanfetch", "projects", "skills", "resume"],
   speed: 5, // 1 (slowest) to 10 (fastest) typing speed
   startDelayMs: 450,
   showOnce: false, // true = play once per browser session

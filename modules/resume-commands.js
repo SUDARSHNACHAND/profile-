@@ -1,0 +1,369 @@
+/* resume-commands.js — portfolio terminal commands, built from the CV. */
+((global) => {
+  "use strict";
+
+  const CV_PDF = "Sudarshna Chand M S - CV.pdf";
+  const CV_HREF = "Sudarshna%20Chand%20M%20S%20-%20CV.pdf";
+  const PORTRAIT_SRC = "assets/matrix-portrait.jpg";
+
+  const FACE_ASCII = [
+    "                ...````----..",
+    "             ...`````-:/++/-.",
+    "          ..``---`-:/oyhhhy+:````..",
+    "         .`-::-``:oyhyyh##hhsoooy+/:`",
+    "       ..`-:-`:oosyyhhh###hhyo++ssoo++-",
+    "      ...`-://+osyyhyyyh##hshhhysyyyys+/`",
+    "      ..-/+ssyyssssy##hhhhhhh####h#hyyys/`..",
+    "      .-:+syyyyyyyyhh#h#############h##hss:",
+    "     .-+osyshhhhhhhhhhhh###############hhh+",
+    "     -oyhyysyhhh#hhhhhhhhhh##############h:",
+    "     `sh####hhhhhhhhhhhhhh###############s.",
+    "     .ohh########hhh##hhhhysooooos######h/.````..",
+    "     .-sh##h####hhyys++/::+ooo+o+/o#####h:+oo+/:-.",
+    "    .``-y#hh#sssssyhs+-`:oyyyssoo+/s####+-+soo+:-`",
+    "   ..```+h##s:ossyysys-`/oo+osoo+::+h#hy--+ooo+/:`",
+    "    .``--ohh+-+++++/+/``-:------`--/s#oo--+osso+:-",
+    "    .``--+oy:`---``--`..`---`..``-::sy::`-+ssys+:-",
+    "    .``--/+s/``````:::-`://:--``-://yo::.-+ssys+:-",
+    "    .``---:+/-::---:oysoo++:`---:+++s+/`.-+ssso+:`",
+    "    .``-::--+:/+//+//++/:::/+++//++oh/ .`-+ssso/:`",
+    "    ..`-:::-://+/++++/:::://////+ooss. .`-+sso+/-.",
+    "    ..`-::::--/o+//:///////::-:+oosy/ ..`-+so+/:`.",
+    "     .`-::-----:+///:::::-----+oosys-  .`-+o+/:-.",
+    "     ..`---------//+///::://+ossyso+`.. `-++/:-`",
+    "      .`-------:-/++syyyyyyyyysso+++..+:.-//:-`",
+    "      .``--:::::/:+o/syhhhhhsoo+///. .yho:::-`",
+    "       .``--:::/:`/++/ossssoo++//`   ohso/-`.",
+    "        ..``---/-`s/+++oooo+++/-    /yo+/:`.",
+    "          ..``-o: /so+++++oo+-     :s+/:-`.",
+    "           ..`:+-  `+ooooo+`      `+/:-`.",
+    "             .`-.    `://`        :-``.",
+  ];
+
+  const H = (t) => [`── ${t} ${"─".repeat(Math.max(2, 30 - t.length))}`];
+
+  const CARD = [
+    ["Name", "Sudarshna Chand M S"],
+    ["Role", "DevOps & Cloud Engineer (Fresher)"],
+    ["Location", "Karaikudi, Tamil Nadu"],
+    ["Email", "sudarshanachand007@gmail.com"],
+    ["GitHub", "github.com/SUDARSHNACHAND"],
+    ["LinkedIn", "linkedin.com/in/sudarshna-chand-m-s-8a8917291"],
+    ["Portfolio", "sudarshnachand.github.io/static-portfolio"],
+    ["Education", "B.E. CSE 2023–2027 · CGPA 7.40/10"],
+    ["College", "Mount Zion College of Engg & Tech"],
+    ["CI/CD", "Jenkins · GitHub Actions · Git"],
+    ["Containers", "Docker · Compose · Kubernetes · Minikube"],
+    ["Cloud/IaC", "AWS (EC2) · Terraform"],
+    ["Monitoring", "Prometheus · Grafana"],
+    ["OS/Network", "Linux · TCP/IP · DNS · HTTP(S)"],
+    ["Languages", "Python · Java · C++ · JavaScript"],
+    ["Projects", "AutoPulse · Jenkins+K8s · EC2 CI/CD"],
+    ["Intern", "DevOps @ Elevate Labs (Oct–Dec 2026)"],
+    ["Also", "UI/UX @ Approtech · AI @ SD Pro · IoT @ Imbed"],
+    ["Course", "Decoding DevOps, Udemy (in progress)"],
+    ["Status", "open to entry-level DevOps / Cloud roles"],
+  ];
+
+  const CLONE_LOG = [
+    "Cloning into 'static-portfolio'...",
+    "remote: Enumerating objects, done.",
+    "remote: Counting objects: 100%, done.",
+    "Receiving objects: 100%, done.",
+    "Resolving deltas: 100%, done.",
+  ];
+
+  const commands = {
+    whoami: {
+      desc: "one-line intro",
+      lines: [
+        "Sudarshna Chand M S (Sudhan)",
+        "DevOps & Cloud Engineer (Fresher)",
+        "Karaikudi, Tamil Nadu",
+      ],
+    },
+
+    summary: {
+      aliases: ["about", "cat summary.txt"],
+      desc: "professional summary",
+      lines: [
+        ...H("SUMMARY"),
+        "Final-year B.E. CSE student looking for an",
+        "entry-level DevOps or Cloud Engineer role.",
+        "Built CI/CD pipelines with Jenkins, GitHub",
+        "Actions and Docker, deployed a Flask app on",
+        "Kubernetes, defined infrastructure with",
+        "Terraform, and set up monitoring with",
+        "Prometheus and Grafana. Comfortable with",
+        "Linux, networking basics and Python scripting.",
+        "Internships: DevOps, IoT, AI and UI/UX.",
+      ],
+    },
+
+    education: {
+      aliases: ["edu", "cat education.txt"],
+      desc: "degree, college, CGPA",
+      lines: [
+        ...H("EDUCATION"),
+        "B.E. Computer Science and Engineering",
+        "Mount Zion College of Engineering and",
+        "Technology, Pudukkottai · 2023 – 2027",
+        "CGPA 7.40 / 10 · Expected graduation 2027",
+        "",
+        "Higher Secondary (Class XII) · 63.67%",
+      ],
+    },
+
+    skills: {
+      aliases: ["skills --list", "cat skills.txt"],
+      desc: "stack by category",
+      lines: [
+        ...H("SKILLS"),
+        "CI/CD & VCS : Jenkins, GitHub Actions, Git,",
+        "              GitHub",
+        "Containers  : Docker, Docker Compose,",
+        "              Kubernetes, Minikube",
+        "Cloud / IaC : AWS (EC2), Terraform",
+        "Monitoring  : Prometheus, Grafana",
+        "OS          : Linux",
+        "Networking  : TCP/IP, DNS, HTTP/HTTPS, OSI",
+        "Security    : basic TLS/SSL and encryption",
+        "Scripting   : Python (foundational)",
+        "Languages   : Python, Java, C++, JavaScript",
+        "Web         : HTML, CSS, Flask",
+        "Database    : SQL (MySQL)",
+        "Libs/Tools  : Pandas, NumPy, Scikit-learn,",
+        "              OpenCV, Tesseract OCR, Pytest,",
+        "              Figma",
+      ],
+    },
+
+    projects: {
+      aliases: ["docker ps", "ls projects"],
+      desc: "DevOps projects",
+      lines: [
+        ...H("PROJECTS"),
+        "[1] AutoPulse — Vehicle Health Monitoring",
+        "    Python, Flask, Socket.IO, Pytest, Docker,",
+        "    Compose, GitHub Actions, Docker Hub,",
+        "    Kubernetes, Minikube, Kubeconform",
+        "    · live Socket.IO telemetry, 4 vehicles",
+        "    · 23 passing Pytest tests",
+        "    · multi-stage, non-root Docker image",
+        "    · 3-job GitHub Actions pipeline",
+        "    · Kubernetes: Deployment, Service,",
+        "      ConfigMap, Secret, Ingress",
+        "    github.com/SUDARSHNACHAND/auto_pulse",
+        "",
+        "[2] CI/CD Pipeline + Cloud-Native Flask App",
+        "    GitHub, Jenkins, Docker, Docker Hub,",
+        "    Kubernetes, Terraform, Prometheus,",
+        "    Grafana, Webhooks, Cloudflare Tunnel",
+        "    · 3-step Jenkins pipeline on webhook",
+        "    · infrastructure as code with Terraform",
+        "",
+        "[3] Automated CI/CD on AWS EC2",
+        "    GitHub, Jenkins, Docker, Linux, EC2",
+        "    · GitHub push to live EC2 deployment",
+      ],
+    },
+
+    experience: {
+      aliases: ["exp", "internships", "cat experience.txt"],
+      desc: "internships",
+      lines: [
+        ...H("EXPERIENCE"),
+        "DevOps Intern · Elevate Labs (remote)",
+        "Oct 2026 – Dec 2026",
+        "  · built AutoPulse: Docker, GitHub Actions,",
+        "    Kubernetes (Minikube)",
+        "  · fixed 2 real pipeline failures and",
+        "    documented them in the project report",
+        "",
+        "UI/UX Design Intern · Approtech R&D, Chennai",
+        "Jun 2026 – Jul 2026",
+        "  · SkyLink – Smart Air Experience in Figma,",
+        "    5 flows, plus the internship report",
+        "",
+        "AI Intern · SD Pro Solutions, Trichy",
+        "Jun 2025 – Jul 2025",
+        "  · Python, Scikit-learn, NumPy, Pandas, OCR",
+        "",
+        "IoT Intern · Imbed Software, Karaikudi",
+        "Mar 2024",
+      ],
+    },
+
+    certs: {
+      aliases: ["courses", "certifications"],
+      desc: "courses and certs",
+      lines: [
+        ...H("COURSES / CERTS"),
+        "Decoding DevOps – From Basics to Advanced",
+        "Projects with AI (Udemy) · in progress",
+      ],
+    },
+
+    contact: {
+      aliases: ["email", "links"],
+      desc: "email, LinkedIn, GitHub",
+      lines: [
+        ...H("CONTACT"),
+        "Email     : sudarshanachand007@gmail.com",
+        "LinkedIn  : linkedin.com/in/sudarshna-chand-m-s-8a8917291",
+        "GitHub    : github.com/SUDARSHNACHAND",
+        "Portfolio : sudarshnachand.github.io/static-portfolio",
+      ],
+    },
+
+    timeline: {
+      aliases: ["git log", "git log --oneline"],
+      desc: "career as a git log",
+      lines: [
+        ...H("GIT LOG"),
+        "e41c9a2 feat: DevOps Intern @ Elevate Labs",
+        "b7d03f1 feat: UI/UX Intern @ Approtech",
+        "9a1e5c8 feat: AI Intern @ SD Pro Solutions",
+        "3f6b2d4 feat: IoT Intern @ Imbed Software",
+        "01a8e77 init: B.E. CSE @ Mount Zion (2023)",
+      ],
+    },
+
+    sudhanfetch: {
+      aliases: ["neofetch", "fetch", "sudhanfetch --pixel"],
+      desc: "face + full resume card",
+      card: true,
+    },
+
+    "sudhanfetch --ascii": {
+      aliases: ["neofetch --ascii"],
+      hidden: true,
+      card: true,
+      ascii: true,
+    },
+
+    resume: {
+      aliases: ["resume --download", "download resume", "cat resume"],
+      desc: "download the CV (PDF)",
+      lines: [`Downloading ${CV_PDF} ...`],
+      download: { href: CV_HREF, filename: CV_PDF },
+      action() {
+        if (typeof document === "undefined") return;
+        const a = document.createElement("a");
+        a.href = CV_HREF;
+        a.download = CV_PDF;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      },
+    },
+
+    all: {
+      aliases: ["resume --all", "cat resume.txt"],
+      desc: "print the whole resume",
+      get lines() {
+        return [
+          "summary",
+          "skills",
+          "projects",
+          "experience",
+          "education",
+          "certs",
+          "contact",
+        ].flatMap((k) => [...commands[k].lines, ""]);
+      },
+    },
+
+    "sudo hire sudhan": {
+      hidden: true,
+      lines: [
+        "[sudo] password for recruiter: ********",
+        "Permission granted. Offer letter queued.",
+        "Email: sudarshanachand007@gmail.com",
+      ],
+    },
+  };
+
+  const lookup = (n) =>
+    Object.entries(commands).find(
+      ([k, c]) => k === n || (c.aliases || []).includes(n)
+    );
+
+  const names = () =>
+    Object.keys(commands)
+      .filter((k) => !commands[k].hidden)
+      .concat(["git clone portfolio", "execute", "help", "clear"]);
+
+  const helpLines = () => [
+    ...H("COMMANDS"),
+    "git clone portfolio  open the full card",
+    ...Object.entries(commands)
+      .filter(([, c]) => !c.hidden)
+      .map(([k, c]) => `${k.padEnd(20)} ${c.desc || ""}`),
+    "execute              launch portfolio website",
+    "clear                clear the screen",
+  ];
+
+  const card = () => ({ art: FACE_ASCII, portrait: PORTRAIT_SRC, rows: CARD });
+
+  const cardLines = () => {
+    const w = Math.max(...FACE_ASCII.map((l) => l.length)) + 3;
+    const right = [
+      "sudhan@linux-workstation",
+      "-".repeat(24),
+      ...CARD.map(([k, v]) => `${k}: ${v}`),
+    ];
+    return Array.from({ length: Math.max(FACE_ASCII.length, right.length) }, (_, i) =>
+      (FACE_ASCII[i] || "").padEnd(w) + (right[i] || "")
+    );
+  };
+
+  function run(input) {
+    const raw = String(input || "").trim().replace(/\s+/g, " ").toLowerCase();
+    if (!raw) return { lines: [] };
+    if (raw === "clear" || raw === "cls") return { lines: [], clear: true };
+    if (raw === "help" || raw === "ls" || raw === "?") return { lines: helpLines() };
+    if (raw.startsWith("git clone")) {
+      const target = raw.slice(9).trim();
+      if (/portfolio|sudhan|profile|sudarshnachand/.test(target)) {
+        return { lines: CLONE_LOG, clone: true, cwd: "~/static-portfolio" };
+      }
+      return {
+        lines: [`fatal: repository '${target || "?"}' not found`, "try: git clone portfolio"],
+      };
+    }
+
+    const hit = lookup(raw);
+    if (!hit) {
+      const s = names().find((k) => k.startsWith(raw.slice(0, 3)));
+      return {
+        notFound: true,
+        lines: [
+          `command not found: ${raw}`,
+          s ? `did you mean '${s}'?` : "type 'help' to see commands",
+        ],
+      };
+    }
+
+    const c = hit[1];
+    if (typeof c.action === "function") c.action();
+    return c.card
+      ? { card: true, ascii: Boolean(c.ascii), lines: [] }
+      : { lines: c.lines, download: c.download || null };
+  }
+
+  const api = {
+    run,
+    names,
+    card,
+    cardLines,
+    portrait: () => PORTRAIT_SRC,
+    cvPdf: () => ({ href: CV_HREF, filename: CV_PDF }),
+  };
+
+  global.ResumeCommands = api;
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = api;
+  }
+})(typeof window !== "undefined" ? window : globalThis);

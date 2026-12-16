@@ -12,7 +12,7 @@
 
   const FALLBACK_CONFIG = {
     title: "Run these commands",
-    commands: ["whoami", "uname -a", "execute"],
+    commands: ["git clone portfolio", "sudhanfetch", "projects", "skills", "resume"],
     speed: 6,
     startDelayMs: 500,
     showOnce: false,
