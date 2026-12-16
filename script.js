@@ -321,11 +321,14 @@
     });
   }
 
-  function minimizeOrCloseTerminal(_closed, { playVentExit = true } = {}) {
+  function minimizeOrCloseTerminal(closed, { playVentExit = true } = {}) {
     const wasTermOpen = !terminalWindow.hidden;
     if (typeof window.dismiss === "function") window.dismiss();
     if (dashboardPanel) dashboardPanel.hidden = true;
     terminalWindow.hidden = true;
+    if (closed) {
+      resetTerminalSession();
+    }
     if (desktopShortcutsEl) {
       clearTimeout(shortcutRevealTimer);
       desktopShortcutsEl.classList.remove("is-revealing");
@@ -773,6 +776,7 @@
     if (typeof window.dismiss === "function") {
       window.dismiss();
     }
+    resetTerminalSession();
     osShell.hidden = true;
     poweroffScreen.hidden = false;
     powerOnBtn.focus();
@@ -1502,6 +1506,12 @@
         return { handled: true, ok: true };
       }
 
+      if (lower === "exit") {
+        track("command", "exit");
+        setTimeout(() => minimizeOrCloseTerminal(true), 0);
+        return { handled: true, ok: true };
+      }
+
       return { handled: false };
     }
 
@@ -1593,10 +1603,12 @@
 
         if (r.clone) {
           for (const l of r.lines) {
+            if (!win.isConnected) return;
             line(l, "term-dim");
             down();
             await sleepMs(260);
           }
+          if (!win.isConnected) return;
           const childSession = createTerminalSession(r.cwd, true);
           status(true);
           busy = false;
@@ -1721,6 +1733,26 @@
       });
       termChips.append(btn);
     });
+  }
+
+  function resetTerminalSession() {
+    isSudoPinMode = false;
+    isVerifyingPin = false;
+    isTerminalMinimized = false;
+    lastCommandSuccess = true;
+    if (termWins) {
+      termWins.querySelectorAll(".term-win").forEach((w) => {
+        if (typeof w._cancelIntroClip === "function") w._cancelIntroClip();
+      });
+      termWins.innerHTML = "";
+    }
+    if (termDock) {
+      termDock.innerHTML = "";
+      termDock.hidden = true;
+    }
+    mainSession = null;
+    activeSession = null;
+    initDemoTerminal();
   }
 
   initDemoTerminal();
