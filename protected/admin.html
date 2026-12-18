@@ -32,6 +32,7 @@
     <button type="button" class="tab-btn is-active" data-tab="monitor">Live Visitor Monitor</button>
     <button type="button" class="tab-btn" data-tab="terminal">Terminal &amp; Notification</button>
     <button type="button" class="tab-btn" data-tab="depot">Depot Containers</button>
+    <button type="button" class="tab-btn" data-tab="github">GitHub CMS Deploy</button>
     <button type="button" class="tab-btn" data-tab="security">Security &amp; 6-Digit PIN</button>
   </nav>
 
@@ -365,7 +366,87 @@
       </form>
     </section>
 
-    <!-- TAB 4: SECURITY & 6-DIGIT PIN -->
+    <!-- TAB 4b: GITHUB API GIT-BASED CMS DEPLOYMENT -->
+    <section id="tab-github" class="tab-panel" hidden>
+      <div class="editor-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Git-Based CMS Connection (GitHub Contents API)</h2>
+            <span id="cms-token-badge" class="save-state">PAT Not Configured</span>
+          </div>
+          <p class="section-lead">
+            Commit and push <code>site-config.json</code> &amp; <code>notification-config.js</code> from local Admin directly to GitHub so GitHub Pages redeploys automatically with zero manual CLI git commands.
+          </p>
+          <div class="form-stack">
+            <label class="field">
+              <span>GitHub Personal Access Token (stored ONLY in server <code>.env</code>)</span>
+              <input
+                type="password"
+                id="cms-token-input"
+                autocomplete="new-password"
+                placeholder="ghp_... or github_pat_... (leave blank to keep existing)"
+              />
+            </label>
+            <div class="cms-inline-actions">
+              <button type="button" id="cms-clear-token-btn" class="btn-secondary">Clear Saved Token</button>
+              <button type="button" id="cms-test-btn" class="btn-secondary">Test GitHub Connection</button>
+            </div>
+            <label class="field">
+              <span>Default Commit Message</span>
+              <input
+                type="text"
+                id="cms-commit-msg"
+                placeholder="chore(cms): publish site-config &amp; notification settings"
+              />
+            </label>
+            <label class="checkbox-field">
+              <input type="checkbox" id="cms-autodeploy-toggle" />
+              <span>Auto-Deploy to enabled GitHub repo(s) whenever I click Save in Admin</span>
+            </label>
+            <div class="cms-inline-actions">
+              <button type="button" id="cms-save-cfg-btn" class="btn-primary">Save CMS Settings</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Target Repositories &amp; Live Publish</h2>
+            <span id="cms-last-status" class="save-state">Idle</span>
+          </div>
+          <div id="cms-repos-list" class="cms-repos-list"></div>
+          <div class="cms-repo-toolbar">
+            <button type="button" id="cms-add-repo-btn" class="btn-secondary">+ Add Target Repo</button>
+          </div>
+          <div class="field-divider"></div>
+          <div class="form-stack">
+            <label class="field">
+              <span>Publish Commit Message Override (optional)</span>
+              <input
+                type="text"
+                id="cms-publish-msg"
+                placeholder="Update portfolio content from Admin CMS"
+              />
+            </label>
+            <div class="cms-inline-actions">
+              <button type="button" id="cms-publish-btn" class="btn-primary">Publish Local Changes Live Now</button>
+              <button type="button" id="cms-pull-btn" class="btn-secondary">Pull Live Config from GitHub</button>
+            </div>
+          </div>
+          <div id="cms-test-output" class="cms-status-box" hidden></div>
+        </section>
+
+        <section class="panel panel-wide">
+          <div class="panel-head">
+            <h2>Deployment History Log</h2>
+            <span id="cms-last-time" class="save-state">Never published</span>
+          </div>
+          <div id="cms-history-list" class="cms-history-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- TAB 5: SECURITY & 6-DIGIT PIN -->
     <section id="tab-security" class="tab-panel" hidden>
       <div class="editor-grid">
         <section class="panel">

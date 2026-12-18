@@ -129,6 +129,34 @@
         freeY: 32,
         removable: true,
       },
+      {
+        id: "builtin-skills",
+        label: "Skills",
+        actionType: "builtin",
+        actionTarget: "skills",
+        builtinKey: "skills",
+        iconType: "img",
+        iconSrc: "assets/skills-icon.png",
+        tileClass: "",
+        gridCell: 9,
+        freeX: 30,
+        freeY: 32,
+        removable: true,
+      },
+      {
+        id: "builtin-portfolio",
+        label: "Portfolio",
+        actionType: "url",
+        actionTarget: "https://portfolio-pi-dusky-42.vercel.app/#home",
+        builtinKey: "portfolio",
+        iconType: "img",
+        iconSrc: "assets/portfolio-folder.png",
+        tileClass: "",
+        gridCell: 10,
+        freeX: 44,
+        freeY: 32,
+        removable: true,
+      },
     ];
   }
 
@@ -160,6 +188,7 @@
       wallpaperLock: { ...DEFAULT_LOCK_WALLPAPER },
       lockProfileSrc: DEFAULT_LOCK_PROFILE,
       seededWallpaperApp: true,
+      seededAppsV2: true,
       shortcuts: createDefaultShortcuts(),
     };
   }
@@ -272,6 +301,20 @@
             gridCell: cell,
           });
         }
+        if (!raw.seededAppsV2) {
+          const used = new Set(shortcuts.map((s) => s.gridCell));
+          ["builtin-skills", "builtin-portfolio"].forEach((sid) => {
+            if (!shortcuts.some((s) => s.id === sid)) {
+              let cell = 0;
+              while (used.has(cell)) cell += 1;
+              used.add(cell);
+              const found = def.shortcuts.find((s) => s.id === sid);
+              if (found) {
+                shortcuts.push({ ...found, gridCell: cell });
+              }
+            }
+          });
+        }
       }
     }
 
@@ -304,6 +347,7 @@
       wallpaperLock: sanitizeWallpaperEntry(raw.wallpaperLock) || { ...DEFAULT_LOCK_WALLPAPER },
       lockProfileSrc: DEFAULT_LOCK_PROFILE,
       seededWallpaperApp: true,
+      seededAppsV2: true,
       shortcuts,
     };
   }

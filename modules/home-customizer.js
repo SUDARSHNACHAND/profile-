@@ -248,6 +248,8 @@
       else if (item.id === "builtin-snapchat") el.id = "desktop-snapchat-launch";
       else if (item.id === "builtin-x") el.id = "desktop-x-launch";
       else if (item.id === "builtin-wallpaper") el.id = "desktop-wallpaper-launch";
+      else if (item.id === "builtin-skills") el.id = "desktop-skills-launch";
+      else if (item.id === "builtin-portfolio") el.id = "desktop-portfolio-launch";
 
       el.draggable = false;
       el.addEventListener("dragstart", (e) => e.preventDefault());

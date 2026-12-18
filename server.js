@@ -17,6 +17,7 @@ const {
 } = require("./lib/security");
 
 const {
+  DATA_DIR,
   createDefaultTelemetry,
   readSiteConfig,
   writeSiteConfig,
@@ -24,10 +25,14 @@ const {
   readTelemetry,
   writeTelemetry,
 } = require("./lib/store");
+const { createGitHubCms } = require("./lib/github-cms");
 
 const ROOT_DIR = __dirname;
-const ENV_PATH = path.join(ROOT_DIR, ".env");
+const ENV_PATH = process.env.PORTFOLIO_ENV_PATH
+  ? path.resolve(process.env.PORTFOLIO_ENV_PATH)
+  : path.join(ROOT_DIR, ".env");
 const PROTECTED_DIR = path.join(ROOT_DIR, "protected");
+const githubCms = createGitHubCms({ dataDir: DATA_DIR });
 
 const COOKIE_NAME = "sudhan_admin_sid";
 const SESSION_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
@@ -749,22 +754,67 @@ const server = http.createServer(async (req, res) => {
 
       const saved = writeSiteConfig(body);
       recordEvent("config_updated", "admin", "Updated website content/config", ipMasked);
+
+      let githubDeploy = null;
+      const cmsSettings = githubCms.readSettings();
+      if (cmsSettings.autoDeployOnSave && envConfig.GITHUB_TOKEN) {
+        try {
+          githubDeploy = await githubCms.publish({
+            siteConfig: saved,
+            envConfig,
+            trigger: "auto",
+          });
+          recordEvent(
+            githubDeploy.ok ? "cms_auto_deploy" : "cms_deploy_error",
+            "admin",
+            githubDeploy.message || "Auto-deploy to GitHub completed",
+            ipMasked
+          );
+        } catch (err) {
+          githubDeploy = { ok: false, message: err.message };
+          recordEvent("cms_deploy_error", "admin", `Auto-deploy failed: ${err.message}`, ipMasked);
+        }
+      }
+
       writeTelemetry(telemetryState);
       broadcastMonitorSnapshot();
       broadcastSiteConfig(saved);
 
-      sendJson(res, 200, { ok: true, siteConfig: saved });
+      sendJson(res, 200, { ok: true, siteConfig: saved, githubDeploy });
       return;
     }
 
     if (pathname === "/api/admin/site-config/reset" && method === "POST") {
       const saved = resetSiteConfig();
       recordEvent("config_reset", "admin", "Reset website content to defaults", ipMasked);
+
+      let githubDeploy = null;
+      const cmsSettings = githubCms.readSettings();
+      if (cmsSettings.autoDeployOnSave && envConfig.GITHUB_TOKEN) {
+        try {
+          githubDeploy = await githubCms.publish({
+            siteConfig: saved,
+            envConfig,
+            commitMessage: "chore(cms): reset site-config to defaults",
+            trigger: "auto",
+          });
+          recordEvent(
+            githubDeploy.ok ? "cms_auto_deploy" : "cms_deploy_error",
+            "admin",
+            githubDeploy.message || "Auto-deploy reset completed",
+            ipMasked
+          );
+        } catch (err) {
+          githubDeploy = { ok: false, message: err.message };
+          recordEvent("cms_deploy_error", "admin", `Auto-deploy reset failed: ${err.message}`, ipMasked);
+        }
+      }
+
       writeTelemetry(telemetryState);
       broadcastMonitorSnapshot();
       broadcastSiteConfig(saved);
 
-      sendJson(res, 200, { ok: true, siteConfig: saved });
+      sendJson(res, 200, { ok: true, siteConfig: saved, githubDeploy });
       return;
     }
 
@@ -773,6 +823,141 @@ const server = http.createServer(async (req, res) => {
       writeTelemetry(telemetryState);
       broadcastMonitorSnapshot();
       sendJson(res, 200, { ok: true });
+      return;
+    }
+
+    if (pathname === "/api/admin/github/status" && method === "GET") {
+      sendJson(res, 200, { ok: true, cms: githubCms.getStatusSummary(envConfig) });
+      return;
+    }
+
+    if (pathname === "/api/admin/github/config" && method === "PUT") {
+      let body;
+      try {
+        body = await readJsonBody(req);
+      } catch (_err) {
+        sendJson(res, 400, { ok: false, message: "Invalid JSON payload." });
+        return;
+      }
+
+      const prev = githubCms.readSettings();
+      const nextSettings = githubCms.writeSettings({
+        ...prev,
+        autoDeployOnSave:
+          typeof body.autoDeployOnSave === "boolean" ? body.autoDeployOnSave : prev.autoDeployOnSave,
+        defaultCommitMessage:
+          typeof body.defaultCommitMessage === "string"
+            ? body.defaultCommitMessage
+            : prev.defaultCommitMessage,
+        repos: Array.isArray(body.repos) ? body.repos : prev.repos,
+      });
+
+      let envChanged = false;
+      const nextEnv = { ...envConfig };
+      if (body.clearToken === true) {
+        delete nextEnv.GITHUB_TOKEN;
+        envChanged = true;
+      } else if (typeof body.token === "string" && body.token.trim()) {
+        nextEnv.GITHUB_TOKEN = body.token.trim();
+        envChanged = true;
+      }
+
+      if (envChanged) {
+        envConfig = nextEnv;
+        writeEnvFile(ENV_PATH, envConfig);
+      }
+
+      recordEvent("cms_config_updated", "admin", "Updated GitHub CMS deployment settings", ipMasked);
+      writeTelemetry(telemetryState);
+      broadcastMonitorSnapshot();
+
+      sendJson(res, 200, {
+        ok: true,
+        cms: githubCms.getStatusSummary(envConfig),
+        saved: nextSettings,
+      });
+      return;
+    }
+
+    if (pathname === "/api/admin/github/test" && method === "POST") {
+      let body = {};
+      try {
+        body = await readJsonBody(req);
+      } catch (_err) {
+        body = {};
+      }
+      try {
+        const result = await githubCms.testConnection(envConfig, body);
+        sendJson(res, result.ok ? 200 : 400, result);
+      } catch (err) {
+        sendJson(res, 502, { ok: false, message: err.message });
+      }
+      return;
+    }
+
+    if (pathname === "/api/admin/github/publish" && method === "POST") {
+      let body = {};
+      try {
+        body = await readJsonBody(req);
+      } catch (_err) {
+        body = {};
+      }
+      try {
+        const result = await githubCms.publish({
+          siteConfig: readSiteConfig(),
+          envConfig,
+          commitMessage: body.commitMessage,
+          trigger: "manual",
+          reposOverride: body.repos,
+        });
+        recordEvent(
+          result.ok ? "cms_deploy" : "cms_deploy_error",
+          "admin",
+          result.message || "Manual GitHub CMS publish",
+          ipMasked
+        );
+        writeTelemetry(telemetryState);
+        broadcastMonitorSnapshot();
+        sendJson(res, result.ok ? 200 : 400, result);
+      } catch (err) {
+        recordEvent("cms_deploy_error", "admin", `GitHub deploy error: ${err.message}`, ipMasked);
+        writeTelemetry(telemetryState);
+        broadcastMonitorSnapshot();
+        sendJson(res, 502, { ok: false, message: err.message });
+      }
+      return;
+    }
+
+    if (pathname === "/api/admin/github/pull" && method === "POST") {
+      let body = {};
+      try {
+        body = await readJsonBody(req);
+      } catch (_err) {
+        body = {};
+      }
+      try {
+        const pullRes = await githubCms.pullFromRepo({
+          envConfig,
+          owner: body.owner,
+          repo: body.repo,
+          branch: body.branch,
+        });
+        const saved = writeSiteConfig(pullRes.config);
+        recordEvent("cms_pull", "admin", `Pulled live config from ${pullRes.repo}@${pullRes.branch}`, ipMasked);
+        writeTelemetry(telemetryState);
+        broadcastMonitorSnapshot();
+        broadcastSiteConfig(saved);
+        sendJson(res, 200, {
+          ok: true,
+          siteConfig: saved,
+          cms: pullRes.cms,
+          repo: pullRes.repo,
+          branch: pullRes.branch,
+          message: `Synced site-config.json from ${pullRes.repo}@${pullRes.branch}`,
+        });
+      } catch (err) {
+        sendJson(res, 400, { ok: false, message: err.message });
+      }
       return;
     }
 

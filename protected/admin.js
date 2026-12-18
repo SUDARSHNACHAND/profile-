@@ -586,7 +586,16 @@
       SECTION_POPULATORS[cardId](res.siteConfig);
       setCardStatus(cardId, false);
       stampLastSaved("Last saved");
-      showToast(`Saved ${CARD_TITLES[cardId] || cardId}!`);
+      if (res.githubDeploy && res.githubDeploy.cms) {
+        renderGitHubCms(res.githubDeploy.cms);
+      }
+      if (res.githubDeploy && !res.githubDeploy.ok) {
+        showToast(`Saved ${CARD_TITLES[cardId] || cardId} locally (GitHub sync failed: ${res.githubDeploy.message})`, true);
+      } else if (res.githubDeploy && res.githubDeploy.ok) {
+        showToast(`Saved ${CARD_TITLES[cardId] || cardId} & pushed to GitHub!`);
+      } else {
+        showToast(`Saved ${CARD_TITLES[cardId] || cardId}!`);
+      }
     } catch (err) {
       showToast(err.message, true);
     }
@@ -609,7 +618,16 @@
     });
     populateConfigForms(res.siteConfig);
     stampLastSaved("Last saved");
-    showToast("Final save confirmed — all sections published!");
+    if (res.githubDeploy && res.githubDeploy.cms) {
+      renderGitHubCms(res.githubDeploy.cms);
+    }
+    if (res.githubDeploy && !res.githubDeploy.ok) {
+      showToast(`Saved locally — GitHub auto-deploy failed: ${res.githubDeploy.message}`, true);
+    } else if (res.githubDeploy && res.githubDeploy.ok) {
+      showToast("All sections saved & published live to GitHub!");
+    } else {
+      showToast("Final save confirmed — all sections published!");
+    }
     return true;
   }
 
@@ -699,6 +717,9 @@
       const res = await apiJson("/api/admin/site-config/reset", { method: "POST" });
       populateConfigForms(res.siteConfig);
       stampLastSaved("Reset & saved");
+      if (res.githubDeploy && res.githubDeploy.cms) {
+        renderGitHubCms(res.githubDeploy.cms);
+      }
       showToast("Reset configuration to defaults.");
     } catch (err) {
       showToast(err.message, true);
@@ -744,9 +765,355 @@
   logoutBtn.addEventListener("click", async () => {
     try {
       await apiJson("/api/auth/logout", { method: "POST" });
-    } catch (_err) {}
+    } catch (_err) { }
     window.location.href = "/";
   });
+
+  // ===========================
+  // Git-Based CMS (GitHub API)
+  // ===========================
+  const cmsTokenBadge = document.getElementById("cms-token-badge");
+  const cmsTokenInput = document.getElementById("cms-token-input");
+  const cmsClearTokenBtn = document.getElementById("cms-clear-token-btn");
+  const cmsTestBtn = document.getElementById("cms-test-btn");
+  const cmsCommitMsg = document.getElementById("cms-commit-msg");
+  const cmsAutodeployToggle = document.getElementById("cms-autodeploy-toggle");
+  const cmsSaveCfgBtn = document.getElementById("cms-save-cfg-btn");
+  const cmsLastStatus = document.getElementById("cms-last-status");
+  const cmsReposList = document.getElementById("cms-repos-list");
+  const cmsAddRepoBtn = document.getElementById("cms-add-repo-btn");
+  const cmsPublishMsg = document.getElementById("cms-publish-msg");
+  const cmsPublishBtn = document.getElementById("cms-publish-btn");
+  const cmsPullBtn = document.getElementById("cms-pull-btn");
+  const cmsTestOutput = document.getElementById("cms-test-output");
+  const cmsLastTime = document.getElementById("cms-last-time");
+  const cmsHistoryList = document.getElementById("cms-history-list");
+
+  let cmsState = null;
+
+  function createRepoRow(repoItem) {
+    const row = document.createElement("div");
+    row.className = "cms-repo-row";
+
+    const checkWrap = document.createElement("label");
+    checkWrap.className = "cms-repo-check";
+    const enabledInput = document.createElement("input");
+    enabledInput.type = "checkbox";
+    enabledInput.className = "cms-repo-enabled";
+    enabledInput.checked = Boolean(repoItem.enabled);
+    checkWrap.append(enabledInput, document.createTextNode("Publish"));
+
+    const ownerInput = document.createElement("input");
+    ownerInput.type = "text";
+    ownerInput.className = "cms-repo-owner";
+    ownerInput.placeholder = "Owner (e.g. SUDARSHNACHAND)";
+    ownerInput.value = repoItem.owner || "SUDARSHNACHAND";
+
+    const repoInput = document.createElement("input");
+    repoInput.type = "text";
+    repoInput.className = "cms-repo-name";
+    repoInput.placeholder = "Repo (e.g. profile-)";
+    repoInput.value = repoItem.repo || "";
+
+    const branchInput = document.createElement("input");
+    branchInput.type = "text";
+    branchInput.className = "cms-repo-branch";
+    branchInput.placeholder = "Branch";
+    branchInput.value = repoItem.branch || "main";
+
+    const rmBtn = document.createElement("button");
+    rmBtn.type = "button";
+    rmBtn.className = "btn-secondary cms-repo-rm";
+    rmBtn.textContent = "Remove";
+    rmBtn.addEventListener("click", () => {
+      if (cmsReposList.children.length > 1) {
+        row.remove();
+      } else {
+        showToast("Keep at least one target repository row.", true);
+      }
+    });
+
+    row.append(checkWrap, ownerInput, repoInput, branchInput, rmBtn);
+    return row;
+  }
+
+  function readRepoRows() {
+    if (!cmsReposList) return [];
+    return Array.from(cmsReposList.querySelectorAll(".cms-repo-row"))
+      .map((row) => ({
+        enabled: Boolean(row.querySelector(".cms-repo-enabled")?.checked),
+        owner: (row.querySelector(".cms-repo-owner")?.value || "").trim(),
+        repo: (row.querySelector(".cms-repo-name")?.value || "").trim(),
+        branch: (row.querySelector(".cms-repo-branch")?.value || "main").trim() || "main",
+        files: ["site-config.json", "notification-config.js"],
+      }))
+      .filter((r) => r.owner && r.repo);
+  }
+
+  function renderGitHubCms(cms) {
+    if (!cms) return;
+    cmsState = cms;
+
+    if (cmsTokenBadge) {
+      cmsTokenBadge.textContent = cms.tokenConfigured
+        ? `PAT Saved (${cms.tokenMask || "configured"})`
+        : "PAT Not Configured";
+      cmsTokenBadge.classList.toggle("is-ok", Boolean(cms.tokenConfigured));
+      cmsTokenBadge.classList.toggle("is-dirty", !cms.tokenConfigured);
+    }
+
+    if (cmsTokenInput) {
+      cmsTokenInput.value = "";
+      cmsTokenInput.placeholder = cms.tokenConfigured
+        ? `Saved (${cms.tokenMask || "hidden"}) — enter new PAT to replace`
+        : "ghp_... or github_pat_...";
+    }
+
+    if (cmsCommitMsg && typeof cms.defaultCommitMessage === "string") {
+      cmsCommitMsg.value = cms.defaultCommitMessage;
+    }
+    if (cmsAutodeployToggle) {
+      cmsAutodeployToggle.checked = Boolean(cms.autoDeployOnSave);
+    }
+    if (cmsLastStatus) {
+      const st = cms.lastDeployStatus || "never";
+      cmsLastStatus.textContent = st === "ok" ? "Last Sync OK" : st === "error" ? "Sync Error" : "Idle";
+      cmsLastStatus.classList.toggle("is-ok", st === "ok");
+      cmsLastStatus.classList.toggle("is-dirty", st === "error");
+    }
+    if (cmsLastTime) {
+      cmsLastTime.textContent = cms.lastDeployAt
+        ? `Last sync: ${new Date(cms.lastDeployAt).toLocaleString()}`
+        : "Never published";
+    }
+
+    if (cmsReposList) {
+      cmsReposList.innerHTML = "";
+      (cms.repos || []).forEach((r) => {
+        cmsReposList.appendChild(createRepoRow(r));
+      });
+    }
+
+    if (cmsHistoryList) {
+      cmsHistoryList.innerHTML = "";
+      const hist = Array.isArray(cms.history) ? cms.history : [];
+      if (hist.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "No GitHub deployments recorded yet.";
+        cmsHistoryList.appendChild(empty);
+      } else {
+        hist.forEach((h) => {
+          const item = document.createElement("div");
+          item.className = "cms-hist-item";
+
+          const head = document.createElement("div");
+          head.className = "cms-hist-head";
+
+          const badge = document.createElement("span");
+          badge.className = `cms-hist-badge ${h.ok ? "is-ok" : "is-err"}`;
+          badge.textContent = `${String(h.trigger || "manual").toUpperCase()} · ${h.ok ? "OK" : "ERR"}`;
+
+          const time = document.createElement("span");
+          time.className = "cms-hist-time";
+          time.textContent = h.timestamp ? new Date(h.timestamp).toLocaleString() : "";
+
+          head.append(badge, time);
+
+          const summary = document.createElement("div");
+          summary.className = "cms-hist-summary";
+          summary.textContent = h.summary || h.commitMessage || "Completed";
+
+          item.append(head, summary);
+
+          if (Array.isArray(h.results) && h.results.length > 0) {
+            const files = document.createElement("div");
+            files.className = "cms-hist-files";
+            h.results.forEach((rf) => {
+              const pill = document.createElement("span");
+              pill.className = `cms-file-pill is-${rf.status || "updated"}`;
+              pill.textContent = `${rf.repo}:${rf.filePath} (${rf.status})`;
+              files.appendChild(pill);
+            });
+            item.appendChild(files);
+          }
+
+          cmsHistoryList.appendChild(item);
+        });
+      }
+    }
+  }
+
+  async function loadGitHubCmsStatus() {
+    try {
+      const res = await apiJson("/api/admin/github/status");
+      if (res.cms) renderGitHubCms(res.cms);
+    } catch (_err) { }
+  }
+
+  if (cmsAddRepoBtn) {
+    cmsAddRepoBtn.addEventListener("click", () => {
+      cmsReposList.appendChild(
+        createRepoRow({ owner: "SUDARSHNACHAND", repo: "", branch: "main", enabled: true })
+      );
+    });
+  }
+
+  if (cmsSaveCfgBtn) {
+    cmsSaveCfgBtn.addEventListener("click", async () => {
+      try {
+        cmsSaveCfgBtn.disabled = true;
+        const payload = {
+          autoDeployOnSave: Boolean(cmsAutodeployToggle?.checked),
+          defaultCommitMessage: (cmsCommitMsg?.value || "").trim(),
+          repos: readRepoRows(),
+        };
+        const rawTok = (cmsTokenInput?.value || "").trim();
+        if (rawTok) payload.token = rawTok;
+        const res = await apiJson("/api/admin/github/config", {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        });
+        renderGitHubCms(res.cms);
+        showToast("GitHub CMS settings saved.");
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        cmsSaveCfgBtn.disabled = false;
+      }
+    });
+  }
+
+  if (cmsClearTokenBtn) {
+    cmsClearTokenBtn.addEventListener("click", async () => {
+      try {
+        cmsClearTokenBtn.disabled = true;
+        const res = await apiJson("/api/admin/github/config", {
+          method: "PUT",
+          body: JSON.stringify({ clearToken: true }),
+        });
+        renderGitHubCms(res.cms);
+        showToast("Removed saved GitHub PAT from server .env.");
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        cmsClearTokenBtn.disabled = false;
+      }
+    });
+  }
+
+  if (cmsTestBtn) {
+    cmsTestBtn.addEventListener("click", async () => {
+      try {
+        cmsTestBtn.disabled = true;
+        const body = { repos: readRepoRows() };
+        const rawTok = (cmsTokenInput?.value || "").trim();
+        if (rawTok) body.token = rawTok;
+        const res = await apiJson("/api/admin/github/test", {
+          method: "POST",
+          body: JSON.stringify(body),
+        });
+        if (cmsTestOutput) {
+          cmsTestOutput.hidden = false;
+          cmsTestOutput.classList.remove("is-err");
+          cmsTestOutput.classList.add("is-ok");
+          const repoLines = (res.repos || [])
+            .map((r) => `${r.repo} (${r.branch}): ${r.ok ? (r.canPush ? "push OK" : "read-only") : r.message}`)
+            .join(" | ");
+          cmsTestOutput.textContent = `${res.message}${repoLines ? ` — ${repoLines}` : ""}`;
+        }
+        showToast(res.message);
+      } catch (err) {
+        if (cmsTestOutput) {
+          cmsTestOutput.hidden = false;
+          cmsTestOutput.classList.remove("is-ok");
+          cmsTestOutput.classList.add("is-err");
+          cmsTestOutput.textContent = err.message;
+        }
+        showToast(err.message, true);
+      } finally {
+        cmsTestBtn.disabled = false;
+      }
+    });
+  }
+
+  if (cmsPublishBtn) {
+    cmsPublishBtn.addEventListener("click", async () => {
+      try {
+        cmsPublishBtn.disabled = true;
+        const cfgPayload = {
+          autoDeployOnSave: Boolean(cmsAutodeployToggle?.checked),
+          defaultCommitMessage: (cmsCommitMsg?.value || "").trim(),
+          repos: readRepoRows(),
+        };
+        const rawTok = (cmsTokenInput?.value || "").trim();
+        if (rawTok) cfgPayload.token = rawTok;
+        const cfgRes = await apiJson("/api/admin/github/config", {
+          method: "PUT",
+          body: JSON.stringify(cfgPayload),
+        });
+        renderGitHubCms(cfgRes.cms);
+
+        if (dirtyCards.size > 0) {
+          await commitAllConfig();
+        }
+
+        const pubRes = await apiJson("/api/admin/github/publish", {
+          method: "POST",
+          body: JSON.stringify({
+            commitMessage: (cmsPublishMsg?.value || cmsCommitMsg?.value || "").trim(),
+            repos: readRepoRows(),
+          }),
+        });
+        if (pubRes.cms) renderGitHubCms(pubRes.cms);
+        if (cmsTestOutput) {
+          cmsTestOutput.hidden = false;
+          cmsTestOutput.classList.toggle("is-ok", Boolean(pubRes.ok));
+          cmsTestOutput.classList.toggle("is-err", !pubRes.ok);
+          cmsTestOutput.textContent = pubRes.message || "Publish finished.";
+        }
+        showToast(pubRes.message || "Published live to GitHub!", !pubRes.ok);
+      } catch (err) {
+        if (cmsTestOutput) {
+          cmsTestOutput.hidden = false;
+          cmsTestOutput.classList.remove("is-ok");
+          cmsTestOutput.classList.add("is-err");
+          cmsTestOutput.textContent = err.message;
+        }
+        showToast(err.message, true);
+      } finally {
+        cmsPublishBtn.disabled = false;
+      }
+    });
+  }
+
+  if (cmsPullBtn) {
+    cmsPullBtn.addEventListener("click", async () => {
+      try {
+        cmsPullBtn.disabled = true;
+        const rows = readRepoRows();
+        const target = rows.find((r) => r.enabled) || rows[0] || {};
+        const res = await apiJson("/api/admin/github/pull", {
+          method: "POST",
+          body: JSON.stringify({
+            owner: target.owner,
+            repo: target.repo,
+            branch: target.branch,
+          }),
+        });
+        if (res.siteConfig) {
+          populateConfigForms(res.siteConfig);
+          stampLastSaved("Pulled from GitHub");
+        }
+        if (res.cms) renderGitHubCms(res.cms);
+        showToast(res.message || "Pulled site-config.json from GitHub!");
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        cmsPullBtn.disabled = false;
+      }
+    });
+  }
 
   // ===========================
   // Initialize & Live SSE Stream
@@ -756,6 +1123,7 @@
       const data = await apiJson("/api/admin/monitor");
       renderSnapshot(data);
       populateConfigForms(data.siteConfig);
+      loadGitHubCmsStatus();
     } catch (err) {
       showToast(err.message, true);
       return;
@@ -767,7 +1135,7 @@
       liveBadge.className = "live-badge";
       try {
         renderSnapshot(JSON.parse(ev.data));
-      } catch (_err) {}
+      } catch (_err) { }
     });
 
     es.onerror = () => {

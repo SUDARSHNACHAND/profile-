@@ -714,6 +714,16 @@
         }
         return true;
       }
+      if (item.actionTarget === "skills") {
+        track("command", "desktop_open:skills");
+        restoreTerminal({ immediate: true });
+        requestAnimationFrame(() => {
+          if (activeSession && typeof activeSession.exec === "function") {
+            activeSession.exec("skills");
+          }
+        });
+        return true;
+      }
       if (HOME_APPS[item.actionTarget]) {
         openHomeAppModal(item.actionTarget, el);
         return true;
@@ -726,7 +736,7 @@
       showEmailToast();
       return false;
     }
-    if (item.builtinKey === "facebook" || item.builtinKey === "x") {
+    if (item.builtinKey === "facebook" || item.builtinKey === "x" || item.builtinKey === "portfolio") {
       track("command", `desktop_open:${item.builtinKey}`);
       return false;
     }
@@ -1085,6 +1095,130 @@
     info.append(sw);
     fetchEl.append(info);
     outEl.append(fetchEl);
+  }
+
+  function getSkillLogoSvg(key, color) {
+    const c = color || "#8fd47c";
+    const icons = {
+      html: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M4 3h16l-1.5 15.2L12 21l-6.5-2.8L4 3z" fill="${c}" fill-opacity="0.22" stroke="${c}" stroke-width="1.6"/><path d="M8.5 8h7l-.3 2.5h-4.4l.2 2h4l-.5 4.2-2.5.8-2.5-.8-.2-1.7" stroke="${c}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      linux: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M12 3c-2.5 0-4 2-4 5.2 0 1.7-1.5 3.6-2 5.8-.5 2 .6 4.2 2.4 4.8.7.2 1.2.2 1.6-.2.4-.4 1-.6 2-.6s1.6.2 2 .6c.4.4.9.4 1.6.2 1.8-.6 2.9-2.8 2.4-4.8-.5-2.2-2-4.1-2-5.8C16 5 14.5 3 12 3z" stroke="${c}" stroke-width="1.6"/><circle cx="10.2" cy="7.5" r="0.9" fill="${c}"/><circle cx="13.8" cy="7.5" r="0.9" fill="${c}"/><path d="M10.5 9.8l1.5.9 1.5-.9" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+      git: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" transform="rotate(45 12 12)" stroke="${c}" stroke-width="1.5"/><circle cx="9.5" cy="9.5" r="1.5" fill="${c}"/><circle cx="14.5" cy="14.5" r="1.5" fill="${c}"/><circle cx="9.5" cy="15" r="1.5" fill="${c}"/><path d="M9.5 11v2.5M10.8 10.6l2.6 2.6" stroke="${c}" stroke-width="1.5"/></svg>`,
+      docker: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M3 13.5h15.5c1.5 0 2.8-.8 3-2.2-.9-.5-1.9-.5-2.7-.2-.2-1-.9-1.7-1.6-2-.8.7-1.1 1.7-.9 2.6H3c0 4 3 7 8 7s8.2-2.6 9.6-5.2" stroke="${c}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10h2.5v2.5H6zM9.5 10H12v2.5H9.5zM13 10h2.5v2.5H13zM9.5 6.5H12V9H9.5z" fill="${c}" fill-opacity="0.28" stroke="${c}" stroke-width="1.2"/></svg>`,
+      actions: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><circle cx="12" cy="12" r="8.5" stroke="${c}" stroke-width="1.6"/><path d="M10 8.5l5.5 3.5-5.5 3.5V8.5z" fill="${c}"/></svg>`,
+      python: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M12 3c-3 0-4.5 1.3-4.5 3.5V9h5v1H6.5C4.5 10 3 11.5 3 14s1.5 4 3.5 4H8v-2.2C8 14 9.5 12.5 11.5 12.5h4c1.3 0 2.5-1 2.5-2.5V6.5C18 4.3 16 3 12 3z" stroke="${c}" stroke-width="1.5"/><path d="M12 21c3 0 4.5-1.3 4.5-3.5V15h-5v-1h6c2 0 3.5-1.5 3.5-4s-1.5-4-3.5-4H16" stroke="${c}" stroke-width="1.5" stroke-opacity="0.72"/></svg>`,
+      jenkins: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><circle cx="12" cy="12" r="8.5" fill="${c}" fill-opacity="0.16" stroke="${c}" stroke-width="1.6"/><path d="M9 14c1.2 1.8 4.8 1.8 6 0M9.5 9.8h.1M14.5 9.8h.1M10 17l2-1.5 2 1.5" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+      flask: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M9 3h6M10 3v5.5L5.2 17.6A2.2 2.2 0 007.2 20.5h9.6a2.2 2.2 0 002-2.9L14 8.5V3" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.6 15.5h8.8" stroke="${c}" stroke-width="1.4"/></svg>`,
+      figma: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><rect x="7" y="3" width="5" height="5.5" rx="2.5" stroke="${c}" stroke-width="1.5"/><rect x="12" y="3" width="5" height="5.5" rx="2.5" stroke="${c}" stroke-width="1.5"/><rect x="7" y="8.5" width="5" height="5.5" rx="2.5" stroke="${c}" stroke-width="1.5"/><circle cx="14.5" cy="11.2" r="2.6" stroke="${c}" stroke-width="1.5"/><path d="M12 14v3.5a2.5 2.5 0 11-2.5-2.5H12z" stroke="${c}" stroke-width="1.5"/></svg>`,
+      pytest: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M5 6h14M7 6v12a2 2 0 002 2h0M12 6v14M17 6v9" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/><path d="M15.5 17.5l1.6 1.6 3.2-3.4" stroke="#8fd47c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      network: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><circle cx="12" cy="12" r="8.5" stroke="${c}" stroke-width="1.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 2.5 14.5 0 17M12 3.5c-2.5 2.5-2.5 14.5 0 17" stroke="${c}" stroke-width="1.3"/></svg>`,
+      k8s: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><polygon points="12,3 19.5,7.2 21,15.5 15,20.5 9,20.5 3,15.5 4.5,7.2" stroke="${c}" stroke-width="1.5" fill="${c}" fill-opacity="0.16"/><circle cx="12" cy="12" r="2.6" stroke="${c}" stroke-width="1.5"/><path d="M12 9.4V4.5M14.3 13.3l4.2 2.4M9.7 13.3l-4.2 2.4" stroke="${c}" stroke-width="1.4"/></svg>`,
+      mysql: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><ellipse cx="12" cy="6.5" rx="7" ry="2.8" stroke="${c}" stroke-width="1.6"/><path d="M5 6.5v11c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-11M5 12c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8" stroke="${c}" stroke-width="1.5"/></svg>`,
+      terraform: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><polygon points="4,4 9.5,7.2 9.5,13.5 4,10.3" fill="${c}" fill-opacity="0.8"/><polygon points="10.8,7.6 16.3,10.8 16.3,17.1 10.8,13.9" fill="${c}"/><polygon points="10.8,14.8 16.3,18 16.3,22 10.8,18.8" fill="${c}" fill-opacity="0.65"/><polygon points="17.5,7.6 22,5 22,11.2 17.5,13.8" fill="${c}" fill-opacity="0.7"/></svg>`,
+      js: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="${c}" fill-opacity="0.2" stroke="${c}" stroke-width="1.6"/><path d="M10.5 10v5.2a1.8 1.8 0 01-2.5 1.6M16.8 11c-.6-.6-1.9-.6-2.3.3-.4.9.7 1.3 1.7 1.8 1 .5 1.3 1.8.4 2.5-.8.7-2.3.5-3-.3" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+      aws: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M6.5 15.2A4 4 0 016 7.5a5 5 0 019.6-1 3.8 3.8 0 012.8 6.9M4.5 17.8c4.6 2.6 10.4 2.6 15 0" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/><path d="M17.5 16.8l2 1-.6 2.1" stroke="${c}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      monitoring: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M3.5 12h3.8l2.2-5 3.6 9.5 2.4-4.5h5" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="${c}" stroke-opacity="0.35" stroke-width="1.3"/></svg>`,
+      java: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M7 11h8v4a4 4 0 01-8 0v-4z" stroke="${c}" stroke-width="1.6"/><path d="M15 12h2a1.8 1.8 0 010 3.6h-2M6 20h10M9.5 4.5c.8 1.2-.8 2.2 0 3.4M13 4c.8 1.2-.8 2.2 0 3.4" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+      cpp: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5" fill="${c}" fill-opacity="0.16" stroke="${c}" stroke-width="1.5"/><path d="M11 9.5a3 3 0 100 5M14.5 12h3M16 10.5v3" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+      ml: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><circle cx="6" cy="7" r="2" stroke="${c}" stroke-width="1.5"/><circle cx="6" cy="17" r="2" stroke="${c}" stroke-width="1.5"/><circle cx="12" cy="12" r="2.2" stroke="${c}" stroke-width="1.5"/><circle cx="18.5" cy="8" r="2" stroke="${c}" stroke-width="1.5"/><circle cx="18.5" cy="16" r="2" stroke="${c}" stroke-width="1.5"/><path d="M7.8 8.2l2.6 2.3M7.8 15.8l2.6-2.3M14 11l2.8-2M14 13l2.8 2" stroke="${c}" stroke-width="1.3"/></svg>`,
+    };
+    return icons[key] || icons.network;
+  }
+
+  async function renderPacmanSkills(outEl, scrollDownFn) {
+    const items =
+      window.ResumeCommands && typeof window.ResumeCommands.skillsList === "function"
+        ? window.ResumeCommands.skillsList()
+        : [];
+    const wrap = termEl("section", "term-pac");
+
+    const cmdRow = termEl("div", "term-pac-cmd");
+    cmdRow.innerHTML = `<span class="term-pac-arrow">➜</span> <span class="term-pac-sudo">sudo</span> pacman -S <span class="term-pac-flag">--needed</span> sudhan-skills`;
+    const meta = termEl("div", "term-pac-meta");
+    meta.innerHTML = [
+      `<div>resolving skill dependencies...</div>`,
+      `<div>looking for conflicting tools...</div>`,
+      `<div class="term-pac-pkgline">Packages (${items.length}) <span class="term-pac-muted">html5-css3 (90%) · linux · docker · k8s · terraform · python</span></div>`,
+      `<div class="term-pac-stage">:: Retrieving packages &amp; benchmarking proficiency...</div>`,
+    ].join("");
+
+    const list = termEl("div", "term-pac-list");
+    const reduced = isReducedMotion();
+    const totalBlocks = 20;
+
+    const trackers = items.map((sk) => {
+      const row = termEl("div", "term-pac-row");
+      const left = termEl("div", "term-pac-left");
+      const logo = termEl("span", "term-pac-logo");
+      logo.style.borderColor = `${sk.color}55`;
+      logo.style.background = `${sk.color}18`;
+      logo.innerHTML = getSkillLogoSvg(sk.icon, sk.color);
+
+      const titleCol = termEl("div", "term-pac-info");
+      const nameEl = termEl("span", "term-pac-name", sk.name);
+      const tierEl = termEl("span", "term-pac-tier", `${sk.tier} · ${sk.cat}`);
+      titleCol.append(nameEl, tierEl);
+      left.append(logo, titleCol);
+
+      const right = termEl("div", "term-pac-right");
+      const barWrap = termEl("span", "term-pac-barbox");
+      const barFill = termEl("span", "term-pac-bar");
+      const barEmpty = termEl("span", "term-pac-empty");
+      barWrap.append(document.createTextNode("["), barFill, barEmpty, document.createTextNode("]"));
+
+      const pctEl = termEl("span", "term-pac-pct");
+      const targetFilled = Math.max(1, Math.round((sk.pct / 100) * totalBlocks));
+      const initFilled = reduced ? targetFilled : 0;
+      barFill.textContent = "#".repeat(initFilled);
+      barEmpty.textContent = "-".repeat(totalBlocks - initFilled);
+      pctEl.textContent = reduced ? `${sk.pct}%` : "0%";
+      if (sk.pct >= 85) pctEl.classList.add("is-top");
+
+      right.append(barWrap, pctEl);
+      row.append(left, right);
+      list.append(row);
+      return { sk, barFill, barEmpty, pctEl };
+    });
+
+    const footer = termEl("div", "term-pac-foot");
+    footer.hidden = !reduced;
+    footer.innerHTML = [
+      `<div class="term-pac-hook">(${items.length}/${items.length}) verifying skill levels &amp; project readiness...</div>`,
+      `<div class="term-pac-stage">:: Post-transaction summary: <span class="term-pac-hi">${items.length} tools synced</span> · Strongest in HTML/CSS (90%), Linux, Git, Docker &amp; CI/CD</div>`,
+    ].join("");
+
+    wrap.append(cmdRow, meta, list, footer);
+    outEl.append(wrap);
+    if (typeof scrollDownFn === "function") scrollDownFn();
+
+    if (reduced || !trackers.length) {
+      return;
+    }
+
+    const totalFrames = 14;
+    for (let f = 1; f <= totalFrames; f++) {
+      if (!outEl.isConnected) return;
+      const ratio = f / totalFrames;
+      trackers.forEach((t, idx) => {
+        const stagger = Math.max(0, Math.min(1, ratio * 1.25 - idx * 0.015));
+        const curPct = Math.round(t.sk.pct * stagger);
+        const filled = Math.round((curPct / 100) * totalBlocks);
+        t.barFill.textContent = "#".repeat(filled);
+        t.barEmpty.textContent = "-".repeat(totalBlocks - filled);
+        t.pctEl.textContent = `${curPct}%`;
+      });
+      if (f % 4 === 0 && typeof scrollDownFn === "function") scrollDownFn();
+      await sleepMs(48);
+    }
+
+    if (!outEl.isConnected) return;
+    trackers.forEach((t) => {
+      const filled = Math.round((t.sk.pct / 100) * totalBlocks);
+      t.barFill.textContent = "#".repeat(filled);
+      t.barEmpty.textContent = "-".repeat(totalBlocks - filled);
+      t.pctEl.textContent = `${t.sk.pct}%`;
+    });
+    footer.hidden = false;
+    if (typeof scrollDownFn === "function") scrollDownFn();
   }
 
   function playCloneIntroClip(win, durationMs = 3000) {
@@ -1616,7 +1750,9 @@
           activeSession = childSession;
           await playCloneIntroClip(childSession.win, 3000);
           if (!childSession.win.isConnected) return;
-          childSession.exec("sudhanfetch");
+          await childSession.exec("sudhanfetch");
+          if (!childSession.win.isConnected) return;
+          await childSession.exec("skills");
           return;
         }
 
@@ -1626,6 +1762,9 @@
         }
         if (r.card) {
           renderFetchCard(out, r.ascii);
+        }
+        if (r.skillsCard) {
+          await renderPacmanSkills(out, down);
         }
 
         status(!bad);
