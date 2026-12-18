@@ -6,16 +6,7 @@
     "promptDir": "~/HOME",
     "promptBranch": "main",
     "uname": "Linux linux-workstation 6.8.0-45-generic #45-Ubuntu SMP PREEMPT_DYNAMIC x86_64 GNU/Linux",
-    "customCommands": [
-      {
-        "cmd": "email",
-        "output": "sudarshanachand007@gmail.com"
-      },
-      {
-        "cmd": "whoami",
-        "output": "AGE : 21"
-      }
-    ]
+    "customCommands": []
   },
   "notification": {
     "title": "Run these commands",
