@@ -22,6 +22,8 @@
     </div>
 
     <div class="topbar-actions">
+      <button type="button" id="top-save-all-btn" class="btn-primary btn-sm" data-confirm-save>Save All &amp; Publish</button>
+      <button type="button" id="reset-config-btn" class="btn-secondary btn-sm">Reset Defaults</button>
       <a href="/" target="_blank" rel="noopener noreferrer" class="top-link">Terminal ↗</a>
       <a href="https://portfolio-pi-dusky-42.vercel.app/#home" target="_blank" rel="noopener noreferrer" class="top-link">Portfolio ↗</a>
       <button id="logout-btn" class="btn-danger" type="button">Lock &amp; Logout</button>
@@ -29,135 +31,273 @@
   </header>
 
   <nav class="admin-tabs" aria-label="Admin sections">
-    <button type="button" class="tab-btn is-active" data-tab="monitor">Live Visitor Monitor</button>
-    <button type="button" class="tab-btn" data-tab="terminal">Terminal &amp; Notification</button>
-    <button type="button" class="tab-btn" data-tab="depot">Depot Containers</button>
+    <button type="button" class="tab-btn is-active" data-tab="apps">Home Apps &amp; Pages</button>
+    <button type="button" class="tab-btn" data-tab="controls">Apps &amp; UI Control</button>
+    <button type="button" class="tab-btn" data-tab="notification">Paper Plane Notify</button>
     <button type="button" class="tab-btn" data-tab="github">GitHub CMS Deploy</button>
-    <button type="button" class="tab-btn" data-tab="security">Security &amp; 6-Digit PIN</button>
+    <button type="button" class="tab-btn" data-tab="monitor">Local Monitor</button>
+    <button type="button" class="tab-btn" data-tab="security">Security &amp; PIN</button>
   </nav>
 
   <main class="admin-main">
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-    <!-- TAB 1: LIVE VISITOR MONITOR -->
-    <section id="tab-monitor" class="tab-panel">
-      <div class="kpi-grid">
-        <article class="kpi-card kpi-live">
-          <div class="kpi-label">Live Visitors Online</div>
-          <div id="kpi-active-users" class="kpi-value">0</div>
-          <div id="kpi-active-split" class="kpi-sub">Terminal: 0 • Depot: 0</div>
-        </article>
-        <article class="kpi-card">
-          <div class="kpi-label">Total Page Views</div>
-          <div id="kpi-total-views" class="kpi-value">0</div>
-          <div id="kpi-unique-total" class="kpi-sub">0 unique browser sessions</div>
-        </article>
-        <article class="kpi-card">
-          <div class="kpi-label">Commands Executed</div>
-          <div id="kpi-cmd-total" class="kpi-value">0</div>
-          <div class="kpi-sub">Terminal interactions</div>
-        </article>
-        <article class="kpi-card">
-          <div class="kpi-label">Containers Opened</div>
-          <div id="kpi-container-total" class="kpi-value">0</div>
-          <div class="kpi-sub">Crane pick operations</div>
-        </article>
-        <article class="kpi-card kpi-warn">
-          <div class="kpi-label">Failed PIN Attempts</div>
-          <div id="kpi-failed-pins" class="kpi-value">0</div>
-          <div id="kpi-lockouts" class="kpi-sub">0 lockouts triggered</div>
-        </article>
-      </div>
-
-      <div class="monitor-grid">
-        <section class="panel">
+    <!-- TAB 1: HOME APPS & CUSTOM PAGES (FULL ACCESS CONTROL) -->
+    <section id="tab-apps" class="tab-panel">
+      <div class="editor-grid">
+        <section class="panel panel-wide" data-card="homeApps">
           <div class="panel-head">
-            <h2>Active Connections</h2>
-            <span id="active-tabs-badge" class="pill-count">0 tabs</span>
+            <div>
+              <h2>Home Desktop Apps &amp; Shortcuts</h2>
+              <p class="section-lead-sm">Add, rename, replace, reorder, show/hide, or delete apps displayed on your live Home Desktop.</p>
+            </div>
+            <div class="panel-head-actions">
+              <span class="save-state" data-card-status="homeApps">Saved</span>
+              <button type="button" id="add-home-app-btn" class="btn-secondary">+ Add Home App</button>
+              <button type="button" class="btn-save-card" data-save-card="homeApps">Save</button>
+            </div>
           </div>
-          <div id="active-sessions-list" class="list-box empty-state">
-            No visitors currently connected.
-          </div>
+          <div id="apps-editor-list" class="admin-items-list"></div>
         </section>
 
-        <section class="panel">
+        <section class="panel panel-wide" data-card="customPages">
           <div class="panel-head">
-            <h2>Depot Container Popularity</h2>
+            <div>
+              <h2>Custom App Pages Builder</h2>
+              <p class="section-lead-sm">Create static interactive popup pages (with text, images, buttons, or embeds) and attach them to any Desktop App.</p>
+            </div>
+            <div class="panel-head-actions">
+              <span class="save-state" data-card-status="customPages">Saved</span>
+              <button type="button" id="add-custom-page-btn" class="btn-secondary">+ Create New Page</button>
+              <button type="button" class="btn-save-card" data-save-card="customPages">Save</button>
+            </div>
           </div>
-          <div id="container-bars" class="bars-box"></div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-head">
-            <h2>Top Terminal Commands</h2>
-          </div>
-          <div id="command-stats" class="list-box empty-state">No commands recorded yet.</div>
+          <div id="pages-editor-list" class="admin-items-list"></div>
         </section>
       </div>
-
-      <section class="panel feed-panel">
-        <div class="panel-head">
-          <div class="feed-head-left">
-            <h2>Real-Time Event Monitor</h2>
-            <select id="event-filter" class="select-input" aria-label="Filter events">
-              <option value="all">All Events</option>
-              <option value="page_open">Page Views</option>
-              <option value="command">Commands</option>
-              <option value="container">Containers</option>
-              <option value="power_action">Power Actions</option>
-              <option value="security">Security / Admin</option>
-            </select>
-          </div>
-          <button id="clear-telemetry-btn" class="btn-secondary" type="button">Clear Logs</button>
-        </div>
-        <div id="event-feed" class="event-feed"></div>
-      </section>
     </section>
 
-    <!-- TAB 2: TERMINAL & PAPER PLANE NOTIFICATION -->
-    <section id="tab-terminal" class="tab-panel" hidden>
-      <form id="terminal-config-form" class="editor-grid">
-        <section class="panel" data-card="identity">
+    <!-- TAB 2: APPS & UI CONTROL -->
+    <section id="tab-controls" class="tab-panel" hidden>
+      <div class="editor-grid">
+        <section class="panel" data-card="appData">
           <div class="panel-head">
-            <h2>Terminal Identity &amp; Prompt</h2>
+            <h2>Social Links &amp; App Targets</h2>
             <div class="panel-head-actions">
-              <span class="save-state" data-card-status="identity">Saved</span>
-              <button type="button" class="btn-save-card" data-save-card="identity">Save</button>
+              <span class="save-state" data-card-status="appData">Saved</span>
+              <button type="button" class="btn-save-card" data-save-card="appData">Save</button>
             </div>
           </div>
           <div class="form-stack">
             <label class="field">
-              <span>Full Name (<code>whoami</code>)</span>
-              <input type="text" id="cfg-term-name" required />
-            </label>
-            <label class="field">
-              <span>Date of Birth (<code>whoami</code>)</span>
-              <input type="text" id="cfg-term-dob" required />
-            </label>
-            <label class="field">
-              <span>Prompt Host (<code>user@host</code>)</span>
-              <input type="text" id="cfg-term-host" required />
+              <span>Portfolio Website URL (<code>Portfolio</code> folder &amp; <code>execute</code>)</span>
+              <input type="url" id="cfg-app-portfolio" required />
             </label>
             <div class="field-row">
               <label class="field">
-                <span>Prompt Directory</span>
-                <input type="text" id="cfg-term-dir" required />
+                <span>GitHub Handle</span>
+                <input type="text" id="cfg-app-gh-handle" required />
               </label>
               <label class="field">
-                <span>Git Branch</span>
-                <input type="text" id="cfg-term-branch" required />
+                <span>GitHub URL</span>
+                <input type="url" id="cfg-app-gh-url" required />
               </label>
             </div>
             <label class="field">
-              <span><code>uname -a</code> Output</span>
-              <input type="text" id="cfg-term-uname" required />
+              <span>LinkedIn Profile URL</span>
+              <input type="url" id="cfg-app-linkedin" required />
             </label>
+            <label class="field">
+              <span>Contact Email (Toast &amp; Resume)</span>
+              <input type="email" id="cfg-app-email" required />
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span>Instagram Handle</span>
+                <input type="text" id="cfg-app-ig-handle" />
+              </label>
+              <label class="field">
+                <span>Instagram URL</span>
+                <input type="url" id="cfg-app-ig-url" required />
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field">
+                <span>Snapchat Handle</span>
+                <input type="text" id="cfg-app-sc-handle" />
+              </label>
+              <label class="field">
+                <span>Snapchat URL</span>
+                <input type="url" id="cfg-app-sc-url" required />
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field">
+                <span>Facebook URL</span>
+                <input type="url" id="cfg-app-fb-url" required />
+              </label>
+              <label class="field">
+                <span>X (Twitter) URL</span>
+                <input type="url" id="cfg-app-x-url" required />
+              </label>
+            </div>
           </div>
         </section>
 
-        <section class="panel" data-card="notification">
+        <section class="panel" data-card="uiConfig">
           <div class="panel-head">
-            <h2>Paper Plane Notification Config</h2>
+            <h2>Lock Screen, Theme &amp; Dashboard UI</h2>
+            <div class="panel-head-actions">
+              <span class="save-state" data-card-status="uiConfig">Saved</span>
+              <button type="button" class="btn-save-card" data-save-card="uiConfig">Save</button>
+            </div>
+          </div>
+          <div class="form-stack">
+            <label class="field">
+              <span>Browser &amp; Window Title</span>
+              <input type="text" id="cfg-ui-title" required />
+            </label>
+            <div class="field-row-3">
+              <label class="field">
+                <span>Lock Screen Greeting</span>
+                <input type="text" id="cfg-ui-lock-welcome" required />
+              </label>
+              <label class="field">
+                <span>Unlock Button Text</span>
+                <input type="text" id="cfg-ui-lock-btn" required />
+              </label>
+              <label class="field">
+                <span>Lock Top Label</span>
+                <input type="text" id="cfg-ui-lock-top" required />
+              </label>
+            </div>
+            <div class="field-row-3">
+              <label class="field">
+                <span>Default Theme</span>
+                <select id="cfg-ui-theme">
+                  <option value="dark">Dark Linux</option>
+                  <option value="light">Light Linux</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Default Accent</span>
+                <select id="cfg-ui-accent">
+                  <option value="green">Green</option>
+                  <option value="emerald">Emerald</option>
+                  <option value="cyan">Cyan</option>
+                  <option value="amber">Amber</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Default Layout</span>
+                <select id="cfg-ui-layout">
+                  <option value="grid">Organized Grid</option>
+                  <option value="freeform">Freeform Drag</option>
+                </select>
+              </label>
+            </div>
+            <div class="field-divider"></div>
+            <span class="subhead-label">Global Dashboard &amp; Panel Visibility</span>
+            <div class="toggle-grid">
+              <label class="checkbox-field">
+                <input type="checkbox" id="cfg-ui-widgets" />
+                <span>Show Home Status Widgets Card</span>
+              </label>
+              <label class="checkbox-field">
+                <input type="checkbox" id="cfg-ui-activities" />
+                <span>Show Top-Bar Activities Button</span>
+              </label>
+              <label class="checkbox-field">
+                <input type="checkbox" id="cfg-ui-pan-system" />
+                <span>Dashboard: System Overview</span>
+              </label>
+              <label class="checkbox-field">
+                <input type="checkbox" id="cfg-ui-pan-battery" />
+                <span>Dashboard: Real-Time Battery</span>
+              </label>
+              <label class="checkbox-field">
+                <input type="checkbox" id="cfg-ui-pan-network" />
+                <span>Dashboard: Network Info</span>
+              </label>
+              <label class="checkbox-field">
+                <input type="checkbox" id="cfg-ui-pan-speed" />
+                <span>Dashboard: Speed Monitor</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel-wide" data-card="terminalData">
+          <div class="panel-head">
+            <div>
+              <h2>Terminal Bio &amp; Pacman Skills Manager (<code>skills</code> / <code>git clone portfolio</code>)</h2>
+              <p class="section-lead-sm">Controls the bio card inside Terminal and every package bar &amp; percentage in Pacman Skills.</p>
+            </div>
+            <div class="panel-head-actions">
+              <span class="save-state" data-card-status="terminalData">Saved</span>
+              <button type="button" id="add-skill-btn" class="btn-secondary">+ Add Skill</button>
+              <button type="button" class="btn-save-card" data-save-card="terminalData">Save</button>
+            </div>
+          </div>
+          <div class="form-stack">
+            <div class="field-row-3">
+              <label class="field">
+                <span>Full Name</span>
+                <input type="text" id="cfg-td-name" required />
+              </label>
+              <label class="field">
+                <span>Role</span>
+                <input type="text" id="cfg-td-role" required />
+              </label>
+              <label class="field">
+                <span>Location</span>
+                <input type="text" id="cfg-td-location" required />
+              </label>
+            </div>
+            <div class="field-row-3">
+              <label class="field">
+                <span>Education</span>
+                <input type="text" id="cfg-td-edu" required />
+              </label>
+              <label class="field">
+                <span>College</span>
+                <input type="text" id="cfg-td-college" required />
+              </label>
+              <label class="field">
+                <span>Availability Status</span>
+                <input type="text" id="cfg-td-status" required />
+              </label>
+            </div>
+            <div class="field-row-3">
+              <label class="field">
+                <span>Primary Internship</span>
+                <input type="text" id="cfg-td-intern" required />
+              </label>
+              <label class="field">
+                <span>Other Internships</span>
+                <input type="text" id="cfg-td-other" required />
+              </label>
+              <label class="field">
+                <span>Active Course</span>
+                <input type="text" id="cfg-td-course" required />
+              </label>
+            </div>
+          </div>
+          <div class="field-divider"></div>
+          <div id="skills-editor-list" class="admin-skills-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- TAB 3: PAPER PLANE NOTIFICATION -->
+    <section id="tab-notification" class="tab-panel" hidden>
+      <div class="editor-grid">
+        <section class="panel panel-wide" data-card="notification">
+          <div class="panel-head">
+            <div>
+              <h2>Paper Plane Notification Config</h2>
+              <p class="section-lead-sm">Controls the animated paper-plane command helper inside Terminal.</p>
+            </div>
             <div class="panel-head-actions">
               <span class="save-state" data-card-status="notification">Saved</span>
               <button type="button" class="btn-save-card" data-save-card="notification">Save</button>
@@ -188,185 +328,10 @@
             </label>
           </div>
         </section>
-
-        <section class="panel panel-wide" data-card="commands">
-          <div class="panel-head">
-            <h2>Custom Terminal Commands &amp; Output</h2>
-            <div class="panel-head-actions">
-              <span class="save-state" data-card-status="commands">Saved</span>
-              <button type="button" id="add-custom-cmd-btn" class="btn-secondary">+ Add Command</button>
-              <button type="button" class="btn-save-card" data-save-card="commands">Save</button>
-            </div>
-          </div>
-          <p class="panel-hint">Create custom terminal commands and define the exact output printed when visitors run them.</p>
-          <div id="custom-commands-list" class="custom-commands-list"></div>
-        </section>
-
-        <div class="form-footer">
-          <button type="button" class="btn-primary" data-confirm-save="terminal">Final Save &amp; Confirm All</button>
-        </div>
-      </form>
+      </div>
     </section>
 
-    <!-- TAB 3: DEPOT CONTAINERS FULL ACCESS -->
-    <section id="tab-depot" class="tab-panel" hidden>
-      <form id="depot-config-form" class="form-stack">
-        <div class="depot-editor-grid">
-          <section class="panel" data-card="home">
-            <div class="panel-head">
-              <h2>Depot Header &amp; 01 / HOME</h2>
-              <div class="panel-head-actions">
-                <span class="save-state" data-card-status="home">Saved</span>
-                <button type="button" class="btn-save-card" data-save-card="home">Save</button>
-              </div>
-            </div>
-            <div class="form-stack">
-              <div class="field-row">
-                <label class="field">
-                  <span>Navbar Brand</span>
-                  <input type="text" id="cfg-depot-brand" autocomplete="off" required />
-                </label>
-                <label class="field">
-                  <span>Status Year</span>
-                  <input type="text" id="cfg-depot-year" required />
-                </label>
-              </div>
-              <div class="field-row-3">
-                <label class="field">
-                  <span>Home Heading Start</span>
-                  <input type="text" id="cfg-home-before" />
-                </label>
-                <label class="field">
-                  <span>Serif Accent</span>
-                  <input type="text" id="cfg-home-accent" />
-                </label>
-                <label class="field">
-                  <span>Ending</span>
-                  <input type="text" id="cfg-home-after" />
-                </label>
-              </div>
-              <label class="field">
-                <span>Home Body Copy</span>
-                <textarea id="cfg-home-body" rows="4" required></textarea>
-              </label>
-            </div>
-          </section>
-
-          <section class="panel" data-card="about_contact">
-            <div class="panel-head">
-              <h2>04 / ABOUT &amp; 05 / CONTACT</h2>
-              <div class="panel-head-actions">
-                <span class="save-state" data-card-status="about_contact">Saved</span>
-                <button type="button" class="btn-save-card" data-save-card="about_contact">Save</button>
-              </div>
-            </div>
-            <div class="form-stack">
-              <div class="field-row-3">
-                <label class="field">
-                  <span>About Start</span>
-                  <input type="text" id="cfg-about-before" />
-                </label>
-                <label class="field">
-                  <span>Serif Accent</span>
-                  <input type="text" id="cfg-about-accent" />
-                </label>
-                <label class="field">
-                  <span>Ending</span>
-                  <input type="text" id="cfg-about-after" />
-                </label>
-              </div>
-              <label class="field">
-                <span>About Bio</span>
-                <textarea id="cfg-about-body" rows="4" required></textarea>
-              </label>
-              <label class="field">
-                <span>Contact Prompt</span>
-                <input type="text" id="cfg-contact-body" required />
-              </label>
-              <label class="field">
-                <span>Contact Email (<code>mailto:</code>)</span>
-                <input type="email" id="cfg-contact-email" required />
-              </label>
-              <div class="field-row">
-                <label class="field">
-                  <span>GitHub URL</span>
-                  <input type="url" id="cfg-contact-github" required />
-                </label>
-                <label class="field">
-                  <span>LinkedIn URL</span>
-                  <input type="url" id="cfg-contact-linkedin" required />
-                </label>
-              </div>
-            </div>
-          </section>
-
-          <section class="panel" data-card="projects">
-            <div class="panel-head">
-              <h2>02 / PROJECTS</h2>
-              <div class="panel-head-actions">
-                <span class="save-state" data-card-status="projects">Saved</span>
-                <button type="button" id="add-project-btn" class="btn-secondary">+ Add Project</button>
-                <button type="button" class="btn-save-card" data-save-card="projects">Save</button>
-              </div>
-            </div>
-            <div class="form-stack">
-              <div class="field-row-3">
-                <label class="field">
-                  <span>Heading Start</span>
-                  <input type="text" id="cfg-proj-before" />
-                </label>
-                <label class="field">
-                  <span>Serif Accent</span>
-                  <input type="text" id="cfg-proj-accent" />
-                </label>
-                <label class="field">
-                  <span>Ending</span>
-                  <input type="text" id="cfg-proj-after" />
-                </label>
-              </div>
-              <div id="projects-editor-list" class="projects-editor-list"></div>
-            </div>
-          </section>
-
-          <section class="panel" data-card="skills">
-            <div class="panel-head">
-              <h2>03 / SKILLS</h2>
-              <div class="panel-head-actions">
-                <span class="save-state" data-card-status="skills">Saved</span>
-                <button type="button" class="btn-save-card" data-save-card="skills">Save</button>
-              </div>
-            </div>
-            <div class="form-stack">
-              <div class="field-row-3">
-                <label class="field">
-                  <span>Heading Start</span>
-                  <input type="text" id="cfg-skills-before" />
-                </label>
-                <label class="field">
-                  <span>Serif Accent</span>
-                  <input type="text" id="cfg-skills-accent" />
-                </label>
-                <label class="field">
-                  <span>Ending</span>
-                  <input type="text" id="cfg-skills-after" />
-                </label>
-              </div>
-              <label class="field">
-                <span>Skill Chips (comma-separated)</span>
-                <textarea id="cfg-skills-chips" rows="4" required></textarea>
-              </label>
-            </div>
-          </section>
-        </div>
-
-        <div class="form-footer">
-          <button type="button" id="reset-config-btn" class="btn-secondary">Reset All to Defaults</button>
-          <button type="button" class="btn-primary" data-confirm-save="depot">Final Save &amp; Confirm All</button>
-        </div>
-      </form>
-    </section>
-
-    <!-- TAB 4b: GITHUB API GIT-BASED CMS DEPLOYMENT -->
+    <!-- TAB 4: GITHUB API GIT-BASED CMS DEPLOYMENT -->
     <section id="tab-github" class="tab-panel" hidden>
       <div class="editor-grid">
         <section class="panel">
@@ -446,7 +411,72 @@
       </div>
     </section>
 
-    <!-- TAB 5: SECURITY & 6-DIGIT PIN -->
+    <!-- TAB 5: LOCAL TELEMETRY MONITOR -->
+    <section id="tab-monitor" class="tab-panel" hidden>
+      <div class="info-callout">
+        <strong>Local Server Telemetry Scope:</strong> This panel shows sessions connected to your local Node server (<code>127.0.0.1:4173</code>). Visitors on your static GitHub Pages site (<code>github.io</code>) cannot report back to your PC automatically because static websites have no backend server.
+      </div>
+      <div class="kpi-grid">
+        <article class="kpi-card kpi-live">
+          <div class="kpi-label">Local Active Sessions</div>
+          <div id="kpi-active-users" class="kpi-value">0</div>
+          <div id="kpi-active-split" class="kpi-sub">Connected to localhost</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Local Page Views</div>
+          <div id="kpi-total-views" class="kpi-value">0</div>
+          <div id="kpi-unique-total" class="kpi-sub">0 unique browser sessions</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Commands Executed</div>
+          <div id="kpi-cmd-total" class="kpi-value">0</div>
+          <div class="kpi-sub">Terminal &amp; desktop interactions</div>
+        </article>
+        <article class="kpi-card kpi-warn">
+          <div class="kpi-label">Failed PIN Attempts</div>
+          <div id="kpi-failed-pins" class="kpi-value">0</div>
+          <div id="kpi-lockouts" class="kpi-sub">0 lockouts triggered</div>
+        </article>
+      </div>
+
+      <div class="monitor-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Active Local Connections</h2>
+            <span id="active-tabs-badge" class="pill-count">0 tabs</span>
+          </div>
+          <div id="active-sessions-list" class="list-box empty-state">
+            No local visitors currently connected.
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Top Actions &amp; Commands</h2>
+          </div>
+          <div id="command-stats" class="list-box empty-state">No commands recorded yet.</div>
+        </section>
+      </div>
+
+      <section class="panel feed-panel">
+        <div class="panel-head">
+          <div class="feed-head-left">
+            <h2>Local Event Stream</h2>
+            <select id="event-filter" class="select-input" aria-label="Filter events">
+              <option value="all">All Events</option>
+              <option value="page_open">Page Views</option>
+              <option value="command">Commands / Apps</option>
+              <option value="power_action">Power Actions</option>
+              <option value="security">Security / Admin</option>
+            </select>
+          </div>
+          <button id="clear-telemetry-btn" class="btn-secondary" type="button">Clear Logs</button>
+        </div>
+        <div id="event-feed" class="event-feed"></div>
+      </section>
+    </section>
+
+    <!-- TAB 6: SECURITY & 6-DIGIT PIN -->
     <section id="tab-security" class="tab-panel" hidden>
       <div class="editor-grid">
         <section class="panel">
@@ -495,7 +525,7 @@
             <li>Salted <code>scrypt</code> (N=16384) PIN verification + <code>timingSafeEqual</code></li>
             <li><code>HttpOnly</code>, <code>SameSite=Strict</code>, HMAC-SHA256 signed session cookie (2h TTL)</li>
             <li>Brute-force lockout: 5 failed PIN attempts locks IP for 15 minutes</li>
-            <li>Protected <code>/admin</code>, <code>.env</code>, <code>server.js</code>, and <code>data/</code> routes</li>
+            <li><code>GITHUB_TOKEN</code> stays isolated server-side inside gitignored <code>.env</code></li>
           </ul>
           <div id="lockouts-box" class="list-box empty-state">No active IP lockouts.</div>
         </section>
@@ -507,14 +537,14 @@
     <div class="confirm-modal-card" role="dialog" aria-modal="true" aria-labelledby="confirm-save-title">
       <div class="confirm-modal-head">
         <span class="brand-badge">CONFIRM</span>
-        <h3 id="confirm-save-title">Confirm Final Save</h3>
+        <h3 id="confirm-save-title">Confirm Save &amp; Sync</h3>
       </div>
       <p id="confirm-save-summary" class="confirm-modal-body">
-        Publish all updated sections to the live portfolio and update the last saved timestamp?
+        Save all updated Admin sections (and auto-deploy to GitHub if enabled)?
       </p>
       <div class="confirm-modal-actions">
         <button type="button" id="confirm-save-cancel" class="btn-secondary">Cancel</button>
-        <button type="button" id="confirm-save-yes" class="btn-primary">Confirm &amp; Publish</button>
+        <button type="button" id="confirm-save-yes" class="btn-primary">Confirm &amp; Save</button>
       </div>
     </div>
   </div>

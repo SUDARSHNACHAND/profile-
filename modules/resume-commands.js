@@ -329,6 +329,56 @@
     { pkg: "data-cv-stack", name: "Pandas, NumPy, Sklearn & OpenCV", cat: "ML / CV / OCR", tier: "Foundational+", pct: 72, icon: "ml", color: "#10b981" },
   ];
 
+  let activeSkills = SKILL_PROFICIENCY.map((s) => ({ ...s }));
+
+  function configure(terminalData, appData) {
+    const td = terminalData && typeof terminalData === "object" ? terminalData : {};
+    const ad = appData && typeof appData === "object" ? appData : {};
+
+    const cardMap = {
+      Name: td.fullName,
+      Role: td.role,
+      Location: td.location,
+      Education: td.education,
+      College: td.college,
+      Intern: td.internSummary,
+      Also: td.otherInterns,
+      Course: td.course,
+      Status: td.status,
+      Email: ad.email,
+      GitHub: ad.githubUrl ? ad.githubUrl.replace(/^https?:\/\//i, "") : undefined,
+      LinkedIn: ad.linkedinUrl ? ad.linkedinUrl.replace(/^https?:\/\//i, "") : undefined,
+    };
+
+    CARD.forEach((pair) => {
+      if (typeof cardMap[pair[0]] === "string" && cardMap[pair[0]].trim()) {
+        pair[1] = cardMap[pair[0]].trim();
+      }
+    });
+
+    if (typeof ad.email === "string" && ad.email.trim()) {
+      commands.contact.lines = [
+        ...H("CONTACT"),
+        `Email     : ${ad.email.trim()}`,
+        `LinkedIn  : ${(ad.linkedinUrl || "linkedin.com/in/sudarshna-chand-m-s-8a8917291").replace(/^https?:\/\/(www\.)?/i, "")}`,
+        `GitHub    : ${(ad.githubUrl || "github.com/SUDARSHNACHAND").replace(/^https?:\/\/(www\.)?/i, "")}`,
+        `Portfolio : ${(ad.portfolioUrl || "sudarshnachand.github.io/profile-").replace(/^https?:\/\//i, "")}`,
+      ];
+    }
+
+    if (Array.isArray(td.skills) && td.skills.length > 0) {
+      activeSkills = td.skills.map((s, idx) => ({
+        pkg: s.pkg || `skill-${idx + 1}`,
+        name: s.name || `Skill ${idx + 1}`,
+        cat: s.cat || "Tech",
+        tier: s.tier || "Proficient",
+        pct: Math.max(1, Math.min(100, Number(s.pct) || 75)),
+        icon: s.icon || "network",
+        color: s.color || "#8fd47c",
+      }));
+    }
+  }
+
   const card = () => ({ art: FACE_ASCII, portrait: PORTRAIT_SRC, rows: CARD });
 
   const cardLines = () => {
@@ -384,7 +434,8 @@
     names,
     card,
     cardLines,
-    skillsList: () => SKILL_PROFICIENCY.map((s) => ({ ...s })),
+    configure,
+    skillsList: () => activeSkills.map((s) => ({ ...s })),
     portrait: () => PORTRAIT_SRC,
     cvPdf: () => ({ href: CV_HREF, filename: CV_PDF }),
   };

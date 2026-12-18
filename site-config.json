@@ -1,13 +1,4 @@
 {
-  "terminal": {
-    "name": "SUDARSHNA CHAND M S",
-    "dob": "04-11-2005",
-    "promptHost": "sudhan@linux-workstation",
-    "promptDir": "~/HOME",
-    "promptBranch": "main",
-    "uname": "Linux linux-workstation 6.8.0-45-generic #45-Ubuntu SMP PREEMPT_DYNAMIC x86_64 GNU/Linux",
-    "customCommands": []
-  },
   "notification": {
     "title": "Run these commands",
     "commands": [
@@ -21,183 +12,385 @@
     "startDelayMs": 450,
     "showOnce": false
   },
-  "depot": {
-    "brand": "SUDARSHNA // DEPOT",
-    "statusYear": "2026",
-    "containers": {
-      "home": {
-        "kicker": "01 / HOME",
-        "headingBefore": "Hi, I'm ",
-        "headingAccent": "Sudarshna",
-        "headingAfter": ".",
-        "subtitle": "DevOps & Cloud Engineer (Fresher), Karaikudi, Tamil Nadu",
-        "body": "Building automated CI/CD pipelines, containerized infrastructure and scalable cloud deployments."
+  "homeAppsVersion": 1,
+  "homeApps": [
+    {
+      "id": "builtin-terminal",
+      "label": "Terminal",
+      "enabled": true,
+      "actionType": "builtin",
+      "actionTarget": "terminal",
+      "builtinKey": "terminal",
+      "iconType": "svg-terminal",
+      "iconSrc": "",
+      "iconBadge": ">_",
+      "iconColor": "#1f2430",
+      "tileClass": "",
+      "removable": false
+    },
+    {
+      "id": "builtin-linkedin",
+      "label": "LinkedIn",
+      "enabled": true,
+      "actionType": "builtin",
+      "actionTarget": "linkedin",
+      "builtinKey": "linkedin",
+      "iconType": "img",
+      "iconSrc": "home%20contact/PRINTER/Linkedin-logo.svg.png",
+      "iconBadge": "IN",
+      "iconColor": "#0a66c2",
+      "tileClass": "is-tile-rounded",
+      "removable": true
+    },
+    {
+      "id": "builtin-facebook",
+      "label": "Facebook",
+      "enabled": true,
+      "actionType": "url",
+      "actionTarget": "https://www.facebook.com/share/1GtrMDb1bX/",
+      "builtinKey": "facebook",
+      "iconType": "img",
+      "iconSrc": "home%20contact/250px-Facebook_f_logo_(2019).svg.png",
+      "iconBadge": "FB",
+      "iconColor": "#1877f2",
+      "tileClass": "is-tile-circle",
+      "removable": true
+    },
+    {
+      "id": "builtin-github",
+      "label": "GitHub",
+      "enabled": true,
+      "actionType": "builtin",
+      "actionTarget": "github",
+      "builtinKey": "github",
+      "iconType": "img",
+      "iconSrc": "home%20contact/250px-Octicons-mark-github.svg.png",
+      "iconBadge": "GH",
+      "iconColor": "#111827",
+      "tileClass": "is-tile-light",
+      "removable": true
+    },
+    {
+      "id": "builtin-email",
+      "label": "Email",
+      "enabled": true,
+      "actionType": "url",
+      "actionTarget": "mailto:sudarshanachand007@gmail.com",
+      "builtinKey": "email",
+      "iconType": "img",
+      "iconSrc": "home%20contact/330px-Gmail_icon_(2026).svg.png",
+      "iconBadge": "@",
+      "iconColor": "#ea4335",
+      "tileClass": "is-tile-light",
+      "removable": true
+    },
+    {
+      "id": "builtin-instagram",
+      "label": "Instagram",
+      "enabled": true,
+      "actionType": "builtin",
+      "actionTarget": "instagram",
+      "builtinKey": "instagram",
+      "iconType": "img",
+      "iconSrc": "home%20contact/250px-Instagram_icon.png",
+      "iconBadge": "IG",
+      "iconColor": "#e1306c",
+      "tileClass": "is-tile-rounded",
+      "removable": true
+    },
+    {
+      "id": "builtin-snapchat",
+      "label": "Snapchat",
+      "enabled": true,
+      "actionType": "builtin",
+      "actionTarget": "snapchat",
+      "builtinKey": "snapchat",
+      "iconType": "img",
+      "iconSrc": "home%20contact/250px-Snapchat-logo-svgrepo-com.svg.png",
+      "iconBadge": "SC",
+      "iconColor": "#fffc00",
+      "tileClass": "is-tile-rounded",
+      "removable": true
+    },
+    {
+      "id": "builtin-x",
+      "label": "X",
+      "enabled": true,
+      "actionType": "url",
+      "actionTarget": "https://x.com/sudarshan__ms",
+      "builtinKey": "x",
+      "iconType": "img",
+      "iconSrc": "home%20contact/250px-X_logo.jpg",
+      "iconBadge": "X",
+      "iconColor": "#000000",
+      "tileClass": "is-tile-rounded is-tile-dark-border",
+      "removable": true
+    },
+    {
+      "id": "builtin-wallpaper",
+      "label": "Wallpaper",
+      "enabled": true,
+      "actionType": "builtin",
+      "actionTarget": "wallpaper",
+      "builtinKey": "wallpaper",
+      "iconType": "img",
+      "iconSrc": "wallpaper%20linux/wallpaper%20icon%20app.jpeg",
+      "iconBadge": "WP",
+      "iconColor": "#16a34a",
+      "tileClass": "is-tile-rounded is-tile-dark-border",
+      "removable": true
+    },
+    {
+      "id": "builtin-skills",
+      "label": "Skills",
+      "enabled": true,
+      "actionType": "builtin",
+      "actionTarget": "skills",
+      "builtinKey": "skills",
+      "iconType": "img",
+      "iconSrc": "assets/skills-icon.png",
+      "iconBadge": "?",
+      "iconColor": "#eab308",
+      "tileClass": "",
+      "removable": true
+    },
+    {
+      "id": "builtin-portfolio",
+      "label": "Portfolio",
+      "enabled": true,
+      "actionType": "url",
+      "actionTarget": "https://portfolio-pi-dusky-42.vercel.app/#home",
+      "builtinKey": "portfolio",
+      "iconType": "img",
+      "iconSrc": "assets/portfolio-folder.png",
+      "iconBadge": "PF",
+      "iconColor": "#0ea5e9",
+      "tileClass": "",
+      "removable": true
+    }
+  ],
+  "customPages": [],
+  "appData": {
+    "linkedinUrl": "https://www.linkedin.com/in/sudarshna-chand-m-s-8a8917291",
+    "githubHandle": "SUDARSHNACHAND",
+    "githubUrl": "https://github.com/SUDARSHNACHAND",
+    "email": "sudarshanachand007@gmail.com",
+    "instagramHandle": "@sudarshan__ms",
+    "instagramUrl": "https://www.instagram.com/sudarshan__ms?jplx=MW1vN3BidDYxMjZucQ%3D%3D",
+    "snapchatHandle": "@sudarshxn_04",
+    "snapchatUrl": "https://www.snapchat.com/@sudarshxn_04?share_id=cHeyiZT-G5k&locale=en-IN",
+    "facebookUrl": "https://www.facebook.com/share/1GtrMDb1bX/",
+    "xUrl": "https://x.com/sudarshan__ms",
+    "portfolioUrl": "https://portfolio-pi-dusky-42.vercel.app/#home"
+  },
+  "terminalData": {
+    "fullName": "Sudarshna Chand M S",
+    "role": "DevOps & Cloud Engineer (Fresher)",
+    "location": "Karaikudi, Tamil Nadu",
+    "education": "B.E. CSE 2023–2027 · CGPA 7.40/10",
+    "college": "Mount Zion College of Engg & Tech",
+    "internSummary": "DevOps @ Elevate Labs (Oct–Dec 2026)",
+    "otherInterns": "UI/UX @ Approtech · AI @ SD Pro · IoT @ Imbed",
+    "course": "Decoding DevOps, Udemy (in progress)",
+    "status": "open to entry-level DevOps / Cloud roles",
+    "skills": [
+      {
+        "pkg": "html5-css3",
+        "name": "HTML5 & CSS3",
+        "cat": "Web UI",
+        "tier": "Advanced",
+        "pct": 90,
+        "icon": "html",
+        "color": "#e34f26"
       },
-      "projects": {
-        "kicker": "03 / PROJECTS",
-        "headingBefore": "Featured ",
-        "headingAccent": "projects",
-        "headingAfter": ".",
-        "items": [
-          {
-            "title": "AutoPulse – Vehicle Health Monitoring Platform",
-            "stack": "Flask, Socket.IO, Docker, GitHub Actions, Kubernetes",
-            "desc": "Live telemetry for 4 vehicles, with 23 passing Pytest tests; 3-job GitHub Actions pipeline pushing to Docker Hub; Deployed on Minikube",
-            "bullets": [
-              "Live telemetry for 4 vehicles, with 23 passing Pytest tests",
-              "3-job GitHub Actions pipeline pushing to Docker Hub",
-              "Deployed on Minikube"
-            ],
-            "repoUrl": "https://github.com/SUDARSHNACHAND/auto_pulse",
-            "repoLabel": "github.com/SUDARSHNACHAND/auto_pulse"
-          },
-          {
-            "title": "CI/CD Pipeline and Cloud-Native Deployment of a Flask App",
-            "stack": "Jenkins, Docker, Kubernetes, Terraform, Prometheus, Grafana",
-            "desc": "Jenkins pipeline triggered by GitHub Webhooks, deploying on Kubernetes; Infrastructure as code with Terraform; Monitoring with Prometheus and Grafana, exposed via Cloudflare Tunnel",
-            "bullets": [
-              "Jenkins pipeline triggered by GitHub Webhooks, deploying on Kubernetes",
-              "Infrastructure as code with Terraform",
-              "Monitoring with Prometheus and Grafana, exposed via Cloudflare Tunnel"
-            ]
-          },
-          {
-            "title": "Automated CI/CD Deployment on AWS EC2",
-            "stack": "Jenkins, Docker, Linux, AWS EC2",
-            "desc": "Push-to-deploy pipeline from GitHub to an EC2 instance",
-            "bullets": [
-              "Push-to-deploy pipeline from GitHub to an EC2 instance"
-            ]
-          }
-        ]
+      {
+        "pkg": "linux-shell",
+        "name": "Linux (Ubuntu / CLI)",
+        "cat": "OS",
+        "tier": "Advanced",
+        "pct": 88,
+        "icon": "linux",
+        "color": "#f5c451"
       },
-      "skills": {
-        "kicker": "04 / SKILLS",
-        "headingBefore": "What's in the ",
-        "headingAccent": "stack",
-        "headingAfter": ".",
-        "groups": [
-          {
-            "label": "CI/CD",
-            "chips": [
-              "Jenkins",
-              "GitHub Actions",
-              "Git",
-              "GitHub"
-            ]
-          },
-          {
-            "label": "Containers",
-            "chips": [
-              "Docker",
-              "Docker Compose",
-              "Kubernetes",
-              "Minikube"
-            ]
-          },
-          {
-            "label": "Cloud/IaC",
-            "chips": [
-              "AWS EC2",
-              "Terraform"
-            ]
-          },
-          {
-            "label": "Monitoring",
-            "chips": [
-              "Prometheus",
-              "Grafana"
-            ]
-          },
-          {
-            "label": "OS and Networking",
-            "chips": [
-              "Linux",
-              "TCP/IP",
-              "DNS",
-              "HTTP/HTTPS"
-            ]
-          },
-          {
-            "label": "Languages",
-            "chips": [
-              "Python",
-              "Java",
-              "C++",
-              "JavaScript"
-            ]
-          },
-          {
-            "label": "Web and DB",
-            "chips": [
-              "HTML",
-              "CSS",
-              "Flask",
-              "MySQL"
-            ]
-          },
-          {
-            "label": "Tools",
-            "chips": [
-              "Pandas",
-              "NumPy",
-              "Scikit-learn",
-              "OpenCV",
-              "Pytest",
-              "Figma"
-            ]
-          }
-        ],
-        "chips": [
-          "Jenkins",
-          "GitHub Actions",
-          "Git",
-          "GitHub",
-          "Docker",
-          "Docker Compose",
-          "Kubernetes",
-          "Minikube",
-          "AWS EC2",
-          "Terraform",
-          "Prometheus",
-          "Grafana",
-          "Linux",
-          "Python",
-          "Flask",
-          "MySQL"
-        ]
+      {
+        "pkg": "git-github",
+        "name": "Git & GitHub",
+        "cat": "VCS",
+        "tier": "Advanced",
+        "pct": 88,
+        "icon": "git",
+        "color": "#f05032"
       },
-      "about": {
-        "kicker": "02 / ABOUT",
-        "headingBefore": "A little ",
-        "headingAccent": "about",
-        "headingAfter": " me.",
-        "body": "Final-year CSE student seeking an entry-level DevOps or Cloud Engineer role. Experience with Jenkins, GitHub Actions, Docker, Kubernetes, Terraform, Prometheus and Grafana.",
-        "education": [
-          "B.E. CSE, Mount Zion College of Engineering and Technology, Pudukkottai, 2023–2027, CGPA 7.40/10.",
-          "Class XII: 63.67%."
-        ],
-        "internships": [
-          "DevOps Intern, Elevate Labs (Remote), Oct–Dec 2026",
-          "UI/UX Design Intern, Approtech R&D Solutions, Chennai, Jun–Jul 2026",
-          "AI Intern, SD Pro Solutions, Trichy, Jun–Jul 2025",
-          "IoT Intern, Imbed Software, Karaikudi, Mar 2024"
-        ],
-        "courses": [
-          "Decoding DevOps – From Basics to Advanced Projects with AI (Udemy), in progress"
-        ]
+      {
+        "pkg": "docker-compose",
+        "name": "Docker & Compose",
+        "cat": "Containers",
+        "tier": "Advanced",
+        "pct": 86,
+        "icon": "docker",
+        "color": "#2496ed"
       },
-      "contact": {
-        "kicker": "05 / CONTACT",
-        "headingBefore": "Let's ",
-        "headingAccent": "connect",
-        "headingAfter": ".",
-        "body": "Open to entry-level DevOps & Cloud Engineer opportunities.",
-        "email": "sudarshanachand007@gmail.com",
-        "phone": "+91 7598411449",
-        "githubUrl": "https://github.com/SUDARSHNACHAND",
-        "linkedinUrl": "https://www.linkedin.com/in/sudarshna-chand-m-s-8a8917291"
+      {
+        "pkg": "github-actions",
+        "name": "GitHub Actions",
+        "cat": "CI/CD",
+        "tier": "Advanced",
+        "pct": 85,
+        "icon": "actions",
+        "color": "#6aa6ff"
+      },
+      {
+        "pkg": "python3",
+        "name": "Python",
+        "cat": "Language",
+        "tier": "Strong",
+        "pct": 84,
+        "icon": "python",
+        "color": "#3776ab"
+      },
+      {
+        "pkg": "jenkins-ci",
+        "name": "Jenkins",
+        "cat": "CI/CD",
+        "tier": "Strong",
+        "pct": 82,
+        "icon": "jenkins",
+        "color": "#d24939"
+      },
+      {
+        "pkg": "flask-web",
+        "name": "Flask",
+        "cat": "Backend",
+        "tier": "Strong",
+        "pct": 82,
+        "icon": "flask",
+        "color": "#8fd47c"
+      },
+      {
+        "pkg": "figma-ui",
+        "name": "Figma",
+        "cat": "UI/UX",
+        "tier": "Strong",
+        "pct": 82,
+        "icon": "figma",
+        "color": "#a259ff"
+      },
+      {
+        "pkg": "pytest-qa",
+        "name": "Pytest",
+        "cat": "Testing",
+        "tier": "Proficient",
+        "pct": 80,
+        "icon": "pytest",
+        "color": "#0a9edc"
+      },
+      {
+        "pkg": "net-protocols",
+        "name": "TCP/IP, DNS, HTTP/TLS",
+        "cat": "Networking",
+        "tier": "Proficient",
+        "pct": 80,
+        "icon": "network",
+        "color": "#38bdf8"
+      },
+      {
+        "pkg": "k8s-minikube",
+        "name": "Kubernetes & Minikube",
+        "cat": "Orchestration",
+        "tier": "Intermediate+",
+        "pct": 78,
+        "icon": "k8s",
+        "color": "#326ce5"
+      },
+      {
+        "pkg": "mysql-sql",
+        "name": "SQL (MySQL)",
+        "cat": "Database",
+        "tier": "Intermediate+",
+        "pct": 78,
+        "icon": "mysql",
+        "color": "#00758f"
+      },
+      {
+        "pkg": "terraform-iac",
+        "name": "Terraform",
+        "cat": "Cloud / IaC",
+        "tier": "Intermediate",
+        "pct": 76,
+        "icon": "terraform",
+        "color": "#7b42bc"
+      },
+      {
+        "pkg": "javascript-es",
+        "name": "JavaScript",
+        "cat": "Language",
+        "tier": "Intermediate",
+        "pct": 76,
+        "icon": "js",
+        "color": "#f7df1e"
+      },
+      {
+        "pkg": "aws-ec2",
+        "name": "AWS (EC2)",
+        "cat": "Cloud",
+        "tier": "Intermediate",
+        "pct": 75,
+        "icon": "aws",
+        "color": "#ff9900"
+      },
+      {
+        "pkg": "prom-grafana",
+        "name": "Prometheus & Grafana",
+        "cat": "Monitoring",
+        "tier": "Intermediate",
+        "pct": 75,
+        "icon": "monitoring",
+        "color": "#e6522c"
+      },
+      {
+        "pkg": "java-jdk",
+        "name": "Java",
+        "cat": "Language",
+        "tier": "Intermediate",
+        "pct": 74,
+        "icon": "java",
+        "color": "#f89820"
+      },
+      {
+        "pkg": "cpp-lang",
+        "name": "C++",
+        "cat": "Language",
+        "tier": "Foundational+",
+        "pct": 72,
+        "icon": "cpp",
+        "color": "#00599c"
+      },
+      {
+        "pkg": "data-cv-stack",
+        "name": "Pandas, NumPy, Sklearn & OpenCV",
+        "cat": "ML / CV / OCR",
+        "tier": "Foundational+",
+        "pct": 72,
+        "icon": "ml",
+        "color": "#10b981"
       }
+    ]
+  },
+  "uiConfig": {
+    "windowTitle": "sudhan@linux-workstation: ~/HOME",
+    "lockWelcome": "Welcome",
+    "lockButtonText": "Log In",
+    "lockTopLabel": "sudhan-lockscreen",
+    "defaultTheme": "dark",
+    "defaultAccent": "green",
+    "defaultLayout": "grid",
+    "showHomeWidgets": true,
+    "showActivitiesBtn": true,
+    "dashPanels": {
+      "system": true,
+      "battery": true,
+      "network": true,
+      "speed": true
     }
   }
 }

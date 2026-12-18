@@ -302,12 +302,10 @@ function recordEvent(type, page, detail, ipMasked, visitorId) {
 
 function getMonitorSnapshot() {
   const uniqueActive = new Map();
-  let terminalTabs = 0;
-  let depotTabs = 0;
+  let localTabs = 0;
 
   for (const v of activeVisitors.values()) {
-    if (v.page === "depot") depotTabs += 1;
-    else terminalTabs += 1;
+    localTabs += 1;
 
     if (!uniqueActive.has(v.visitorId)) {
       uniqueActive.set(v.visitorId, {
@@ -335,8 +333,7 @@ function getMonitorSnapshot() {
     live: {
       activeUsers: uniqueActive.size,
       activeTabs: activeVisitors.size,
-      terminalTabs,
-      depotTabs,
+      localTabs,
       sessions: Array.from(uniqueActive.values()),
     },
     telemetry: {
@@ -344,7 +341,6 @@ function getMonitorSnapshot() {
       uniqueVisitorsTotal: telemetryState.uniqueVisitorIds.length,
       pageCounts: telemetryState.pageCounts,
       commandCounts: telemetryState.commandCounts,
-      containerCounts: telemetryState.containerCounts,
       powerCounts: telemetryState.powerCounts,
       securityStats: telemetryState.securityStats,
       recentEvents: telemetryState.recentEvents,
@@ -661,7 +657,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    const page = body.page === "depot" ? "depot" : "terminal";
+    const page = "terminal";
     const type = typeof body.type === "string" ? body.type.slice(0, 40) : "event";
     const detail = typeof body.detail === "string" ? body.detail.slice(0, 120) : "";
     const visitorId =
@@ -679,18 +675,11 @@ const server = http.createServer(async (req, res) => {
     if (type === "page_open") {
       telemetryState.totalPageViews += 1;
       telemetryState.pageCounts[page] = (telemetryState.pageCounts[page] || 0) + 1;
-      recordEvent("page_open", page, `Opened ${page} page`, ipMasked, visitorId);
+      recordEvent("page_open", page, `Opened local session`, ipMasked, visitorId);
     } else if (type === "command") {
       const cmdKey = detail || "(empty)";
       telemetryState.commandCounts[cmdKey] = (telemetryState.commandCounts[cmdKey] || 0) + 1;
       recordEvent("command", page, `$ ${cmdKey}`, ipMasked, visitorId);
-    } else if (type === "container_open") {
-      if (Object.prototype.hasOwnProperty.call(telemetryState.containerCounts, detail)) {
-        telemetryState.containerCounts[detail] += 1;
-      }
-      recordEvent("container_open", "depot", `Opened container: ${detail}`, ipMasked, visitorId);
-    } else if (type === "container_drop") {
-      recordEvent("container_drop", "depot", `Dropped container: ${detail}`, ipMasked, visitorId);
     } else if (type === "power_action") {
       if (detail === "exit_prompt") telemetryState.powerCounts.exitPrompt += 1;
       else if (detail === "power_off") telemetryState.powerCounts.powerOff += 1;

@@ -189,6 +189,10 @@
       lockProfileSrc: DEFAULT_LOCK_PROFILE,
       seededWallpaperApp: true,
       seededAppsV2: true,
+      syncedAdminAppsVersion: 0,
+      adminCatalogSig: "",
+      lastAdminUiSignature: "",
+      adminCatalog: null,
       shortcuts: createDefaultShortcuts(),
     };
   }
@@ -204,7 +208,9 @@
       typeof raw.actionTarget === "string" ? raw.actionTarget.trim().slice(0, 500) : "";
     if (!label || !actionTarget) return null;
 
-    const actionType = raw.actionType === "builtin" ? "builtin" : "url";
+    const actionType = ["builtin", "url", "page", "command"].includes(raw.actionType)
+      ? raw.actionType
+      : "url";
     if (actionType === "url" && !/^https?:\/\/.+/i.test(actionTarget) && !/^mailto:/i.test(actionTarget)) {
       return null;
     }
@@ -245,6 +251,7 @@
           ? clamp(raw.freeY, 0, 88)
           : 4 + (index % 6) * 14,
       removable: raw.id === "builtin-terminal" ? false : raw.removable !== false,
+      localCustom: Boolean(raw.localCustom),
     };
   }
 
@@ -348,6 +355,15 @@
       lockProfileSrc: DEFAULT_LOCK_PROFILE,
       seededWallpaperApp: true,
       seededAppsV2: true,
+      syncedAdminAppsVersion:
+        Number.isFinite(Number(raw.syncedAdminAppsVersion)) ? Number(raw.syncedAdminAppsVersion) : 0,
+      adminCatalogSig:
+        typeof raw.adminCatalogSig === "string" ? raw.adminCatalogSig.slice(0, 8000) : "",
+      lastAdminUiSignature:
+        typeof raw.lastAdminUiSignature === "string" ? raw.lastAdminUiSignature.slice(0, 120) : "",
+      adminCatalog: Array.isArray(raw.adminCatalog)
+        ? raw.adminCatalog.map(sanitizeShortcut).filter(Boolean)
+        : null,
       shortcuts,
     };
   }
@@ -401,7 +417,119 @@
   }
 
   function resetShortcuts() {
-    return update({ shortcuts: createDefaultShortcuts(), layoutMode: "grid" });
+    const base =
+      Array.isArray(state.adminCatalog) && state.adminCatalog.length > 0
+        ? state.adminCatalog.map((s, idx) => ({ ...s, gridCell: idx }))
+        : createDefaultShortcuts();
+    return update({ shortcuts: base, layoutMode: "grid" });
+  }
+
+  function applyAdminConfig(cfg) {
+    if (!cfg || typeof cfg !== "object") return get();
+    const patch = {};
+
+    if (Array.isArray(cfg.homeApps) && cfg.homeApps.length > 0) {
+      const nextVer = Number(cfg.homeAppsVersion) || 1;
+      const catalogSig = JSON.stringify(cfg.homeApps);
+      const nextCatalogItems = cfg.homeApps
+        .filter((a) => a && a.enabled !== false)
+        .map((a, idx) =>
+          sanitizeShortcut(
+            {
+              ...a,
+              gridCell: idx,
+              freeX: 4 + (Math.floor(idx / 6) * 14) % 72,
+              freeY: 4 + (idx % 6) * 14,
+              localCustom: false,
+            },
+            idx
+          )
+        )
+        .filter(Boolean);
+
+      if (
+        nextCatalogItems.length > 0 &&
+        (state.syncedAdminAppsVersion !== nextVer || state.adminCatalogSig !== catalogSig)
+      ) {
+        const existingMap = new Map(state.shortcuts.map((s) => [s.id, s]));
+        const merged = [];
+        const usedCells = new Set();
+
+        for (const item of nextCatalogItems) {
+          const prev = existingMap.get(item.id);
+          if (prev && Number.isInteger(prev.gridCell) && !usedCells.has(prev.gridCell)) {
+            usedCells.add(prev.gridCell);
+            merged.push({
+              ...item,
+              gridCell: prev.gridCell,
+              freeX: typeof prev.freeX === "number" ? prev.freeX : item.freeX,
+              freeY: typeof prev.freeY === "number" ? prev.freeY : item.freeY,
+            });
+          } else {
+            merged.push(item);
+          }
+        }
+
+        // Re-index colliding grid cells cleanly
+        merged.forEach((m) => {
+          if (!existingMap.has(m.id)) {
+            let cell = 0;
+            while (usedCells.has(cell)) cell += 1;
+            usedCells.add(cell);
+            m.gridCell = cell;
+          }
+        });
+
+        // Keep visitor's localCustom apps cleanly
+        for (const s of state.shortcuts) {
+          if (s.localCustom) {
+            let cell = Number.isInteger(s.gridCell) ? s.gridCell : 0;
+            while (usedCells.has(cell)) cell += 1;
+            usedCells.add(cell);
+            merged.push({ ...s, gridCell: cell });
+          }
+        }
+
+        patch.shortcuts = merged;
+        patch.adminCatalog = nextCatalogItems;
+        patch.syncedAdminAppsVersion = nextVer;
+        patch.adminCatalogSig = catalogSig;
+      }
+    }
+
+    if (cfg.uiConfig && typeof cfg.uiConfig === "object") {
+      const ui = cfg.uiConfig;
+      const sig = JSON.stringify([
+        ui.defaultTheme || "dark",
+        ui.defaultAccent || "green",
+        ui.defaultLayout || "grid",
+      ]);
+      if (state.lastAdminUiSignature && state.lastAdminUiSignature !== sig) {
+        if (ui.defaultTheme === "light" || ui.defaultTheme === "dark") patch.theme = ui.defaultTheme;
+        if (ui.defaultAccent) patch.accent = ui.defaultAccent;
+        if (ui.defaultLayout === "grid" || ui.defaultLayout === "freeform") {
+          patch.layoutMode = ui.defaultLayout;
+        }
+        patch.lastAdminUiSignature = sig;
+      } else if (!state.lastAdminUiSignature) {
+        patch.lastAdminUiSignature = sig;
+        try {
+          const hasStored = Boolean(global.localStorage && global.localStorage.getItem(STORAGE_KEY));
+          if (!hasStored) {
+            if (ui.defaultTheme === "light" || ui.defaultTheme === "dark") patch.theme = ui.defaultTheme;
+            if (ui.defaultAccent) patch.accent = ui.defaultAccent;
+            if (ui.defaultLayout === "grid" || ui.defaultLayout === "freeform") {
+              patch.layoutMode = ui.defaultLayout;
+            }
+          }
+        } catch (_err) {}
+      }
+    }
+
+    if (Object.keys(patch).length > 0) {
+      return update(patch);
+    }
+    return get();
   }
 
   function resetAll() {
@@ -438,6 +566,7 @@
     createDefaultShortcuts,
     get,
     update,
+    applyAdminConfig,
     resetShortcuts,
     resetAll,
     subscribe,

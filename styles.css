@@ -1442,6 +1442,24 @@ body {
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.025);
   border: 1px solid rgba(255, 255, 255, 0.045);
+  animation: pacRowIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.term-pac-row.is-downloading {
+  border-color: rgba(143, 212, 124, 0.45);
+  background: rgba(143, 212, 124, 0.08);
+}
+
+@keyframes pacRowIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .term-pac-left {
@@ -2160,6 +2178,74 @@ body {
 
 .app-follow-btn:active {
   transform: scale(0.985);
+}
+
+/* Admin Custom Page Modal Content */
+.custom-page-view {
+  width: min(720px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.custom-page-meta {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.custom-page-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(110, 231, 135, 0.16);
+  border: 1px solid rgba(110, 231, 135, 0.35);
+  color: #86efac;
+}
+
+.custom-page-subtitle {
+  font-size: 13.5px;
+  color: #cbd5e1;
+}
+
+.custom-page-body {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(15, 23, 42, 0.55);
+  color: #e2e8f0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.custom-page-para {
+  margin: 0 0 10px;
+  white-space: pre-wrap;
+}
+
+.custom-page-para:last-child {
+  margin-bottom: 0;
+}
+
+.custom-page-list {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+
+.custom-page-list:last-child {
+  margin-bottom: 0;
+}
+
+.custom-page-list li {
+  margin-bottom: 5px;
 }
 
 /* Snapchat 2-Image Horizontal Slide Carousel */

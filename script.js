@@ -1,7 +1,9 @@
 (() => {
   "use strict";
 
-  const EXECUTE_TARGET_URL = "https://portfolio-pi-dusky-42.vercel.app/#home";
+  let EXECUTE_TARGET_URL = "https://portfolio-pi-dusky-42.vercel.app/#home";
+  let SITE_CUSTOM_PAGES = [];
+  let currentEmailAddress = "sudarshanachand007@gmail.com";
 
   const PROFILE = {
     name: "SUDARSHNA CHAND M S",
@@ -672,6 +674,131 @@
     track("command", `desktop_open:${appKey}`);
   }
 
+  function openCustomPageModal(pageId, triggerEl, item) {
+    if (!homeAppModalBackdrop || !homeAppModalBody) return;
+    const page = SITE_CUSTOM_PAGES.find((p) => p && p.id === pageId);
+
+    toggleCalendarPopover(false);
+    if (!activitiesOverlay.hidden) {
+      toggleActivities(false);
+    }
+
+    lastFocusedLauncher = triggerEl || document.activeElement;
+    activeCarouselController = null;
+    homeAppWindow.dataset.mode = "custom-page";
+
+    if (item && item.iconSrc) {
+      homeAppModalIcon.src = item.iconSrc;
+      homeAppModalIcon.hidden = false;
+    } else {
+      homeAppModalIcon.removeAttribute("src");
+      homeAppModalIcon.hidden = true;
+    }
+
+    if (!page) {
+      homeAppModalTitle.textContent = item?.label || "Custom App Page";
+      homeAppOpenTab.hidden = true;
+      homeAppModalBody.innerHTML = "";
+      const empty = document.createElement("p");
+      empty.className = "custom-page-para";
+      empty.textContent = "This custom page could not be found in site-config.json.";
+      homeAppModalBody.appendChild(empty);
+      homeAppModalBackdrop.hidden = false;
+      homeAppModalClose.focus();
+      return;
+    }
+
+    homeAppModalTitle.textContent = page.title;
+    if (page.linkUrl) {
+      homeAppOpenTab.href = page.linkUrl;
+      homeAppOpenTab.hidden = false;
+    } else {
+      homeAppOpenTab.hidden = true;
+    }
+    homeAppModalBody.innerHTML = "";
+
+    const wrap = document.createElement("div");
+    wrap.className = "custom-page-view";
+
+    if (page.badge || page.subtitle) {
+      const metaRow = document.createElement("div");
+      metaRow.className = "custom-page-meta";
+      if (page.badge) {
+        const badge = document.createElement("span");
+        badge.className = "custom-page-badge";
+        badge.textContent = page.badge;
+        metaRow.appendChild(badge);
+      }
+      if (page.subtitle) {
+        const sub = document.createElement("span");
+        sub.className = "custom-page-subtitle";
+        sub.textContent = page.subtitle;
+        metaRow.appendChild(sub);
+      }
+      wrap.appendChild(metaRow);
+    }
+
+    if (page.imageUrl) {
+      const stage = document.createElement("div");
+      stage.className = "app-preview-stage";
+      const img = document.createElement("img");
+      img.className = "app-preview-img";
+      img.src = page.imageUrl;
+      img.alt = page.title;
+      stage.appendChild(img);
+      wrap.appendChild(stage);
+    }
+
+    if (page.body) {
+      const bodyWrap = document.createElement("div");
+      bodyWrap.className = "custom-page-body";
+      const blocks = String(page.body).split(/\n\s*\n/);
+      blocks.forEach((blk) => {
+        const lines = blk
+          .split("\n")
+          .map((l) => l.trimEnd())
+          .filter(Boolean);
+        if (lines.length === 0) return;
+        const allBullets = lines.every((l) => /^[-*•]\s+/.test(l));
+        if (allBullets) {
+          const ul = document.createElement("ul");
+          ul.className = "custom-page-list";
+          lines.forEach((l) => {
+            const li = document.createElement("li");
+            li.textContent = l.replace(/^[-*•]\s+/, "");
+            ul.appendChild(li);
+          });
+          bodyWrap.appendChild(ul);
+        } else {
+          const p = document.createElement("p");
+          p.className = "custom-page-para";
+          p.textContent = lines.join("\n");
+          bodyWrap.appendChild(p);
+        }
+      });
+      wrap.appendChild(bodyWrap);
+    }
+
+    if (page.embedUrl) {
+      const iframe = document.createElement("iframe");
+      iframe.className = "app-printer-frame";
+      iframe.src = page.embedUrl;
+      iframe.title = page.title;
+      wrap.appendChild(iframe);
+    }
+
+    if (page.linkUrl) {
+      const btn = createFollowButton(page.linkUrl, page.linkLabel || "Open Link");
+      btn.textContent = page.linkLabel || "Open Link ↗";
+      wrap.appendChild(btn);
+    }
+
+    homeAppModalBody.appendChild(wrap);
+    homeAppModalBackdrop.hidden = false;
+    homeAppModalClose.focus();
+    track("command", `desktop_page:${page.id}`);
+  }
+
   function showEmailToast() {
     if (!emailToast) return;
     emailToast.hidden = false;
@@ -725,10 +852,27 @@
         return true;
       }
       if (HOME_APPS[item.actionTarget]) {
+        homeAppModalIcon.hidden = false;
         openHomeAppModal(item.actionTarget, el);
         return true;
       }
       return false;
+    }
+
+    if (item.actionType === "page") {
+      openCustomPageModal(item.actionTarget, el, item);
+      return true;
+    }
+
+    if (item.actionType === "command") {
+      track("command", `desktop_cmd:${item.actionTarget.slice(0, 24)}`);
+      restoreTerminal({ immediate: true });
+      requestAnimationFrame(() => {
+        if (activeSession && typeof activeSession.exec === "function") {
+          activeSession.exec(item.actionTarget);
+        }
+      });
+      return true;
     }
 
     if (item.builtinKey === "email") {
@@ -747,10 +891,10 @@
   if (emailCopyBtn) {
     emailCopyBtn.addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText("sudarshanachand007@gmail.com");
+        await navigator.clipboard.writeText(currentEmailAddress);
         emailCopyBtn.textContent = "Copied!";
       } catch (_err) {
-        emailCopyBtn.textContent = "sudarshanachand007@gmail.com";
+        emailCopyBtn.textContent = currentEmailAddress;
       }
     });
   }
@@ -1134,28 +1278,73 @@
     const cmdRow = termEl("div", "term-pac-cmd");
     cmdRow.innerHTML = `<span class="term-pac-arrow">➜</span> <span class="term-pac-sudo">sudo</span> pacman -S <span class="term-pac-flag">--needed</span> sudhan-skills`;
     const meta = termEl("div", "term-pac-meta");
-    meta.innerHTML = [
-      `<div>resolving skill dependencies...</div>`,
-      `<div>looking for conflicting tools...</div>`,
-      `<div class="term-pac-pkgline">Packages (${items.length}) <span class="term-pac-muted">html5-css3 (90%) · linux · docker · k8s · terraform · python</span></div>`,
-      `<div class="term-pac-stage">:: Retrieving packages &amp; benchmarking proficiency...</div>`,
-    ].join("");
-
     const list = termEl("div", "term-pac-list");
     const reduced = isReducedMotion();
     const totalBlocks = 20;
 
-    const trackers = items.map((sk) => {
+    const topSummary = items
+      .slice(0, 3)
+      .map((s) => `${s.name} (${s.pct}%)`)
+      .join(", ");
+
+    const footer = termEl("div", "term-pac-foot");
+    footer.hidden = !reduced;
+    const hookLine = termEl("div", "term-pac-hook", `(${items.length}/${items.length}) verifying skill levels & project readiness...`);
+    const stageLine = termEl("div", "term-pac-stage");
+    const stageHi = termEl("span", "term-pac-hi", `${items.length} tools synced`);
+    stageLine.append(
+      document.createTextNode(":: Post-transaction summary: "),
+      stageHi,
+      document.createTextNode(topSummary ? ` · Strongest in ${topSummary}` : "")
+    );
+    footer.append(hookLine, stageLine);
+
+    wrap.append(cmdRow, meta, list, footer);
+    outEl.append(wrap);
+    if (typeof scrollDownFn === "function") scrollDownFn();
+
+    const metaSteps = [
+      () => termEl("div", "", "resolving skill dependencies..."),
+      () => termEl("div", "", "looking for conflicting tools..."),
+      () => {
+        const lineEl = termEl("div", "term-pac-pkgline", `Packages (${items.length}) `);
+        const mutedEl = termEl(
+          "span",
+          "term-pac-muted",
+          items
+            .slice(0, 6)
+            .map((s) => s.pkg || s.name.toLowerCase().replace(/\s+/g, "-"))
+            .join(" · ")
+        );
+        lineEl.appendChild(mutedEl);
+        return lineEl;
+      },
+      () => termEl("div", "term-pac-stage", ":: Retrieving packages & benchmarking proficiency..."),
+    ];
+
+    if (reduced) {
+      metaSteps.forEach((build) => meta.append(build()));
+    } else {
+      for (const build of metaSteps) {
+        if (!outEl.isConnected) return;
+        meta.append(build());
+        if (typeof scrollDownFn === "function") scrollDownFn();
+        await sleepMs(160);
+      }
+    }
+
+    function createSkillRow(sk, startFilled) {
+      const color = /^#[0-9a-fA-F]{6}$/.test(sk.color || "") ? sk.color : "#8fd47c";
       const row = termEl("div", "term-pac-row");
       const left = termEl("div", "term-pac-left");
       const logo = termEl("span", "term-pac-logo");
-      logo.style.borderColor = `${sk.color}55`;
-      logo.style.background = `${sk.color}18`;
-      logo.innerHTML = getSkillLogoSvg(sk.icon, sk.color);
+      logo.style.borderColor = `${color}55`;
+      logo.style.background = `${color}18`;
+      logo.innerHTML = getSkillLogoSvg(sk.icon, color);
 
       const titleCol = termEl("div", "term-pac-info");
       const nameEl = termEl("span", "term-pac-name", sk.name);
-      const tierEl = termEl("span", "term-pac-tier", `${sk.tier} · ${sk.cat}`);
+      const tierEl = termEl("span", "term-pac-tier", `${sk.tier || "Proficient"} · ${sk.cat || "Tech"}`);
       titleCol.append(nameEl, tierEl);
       left.append(logo, titleCol);
 
@@ -1166,57 +1355,59 @@
       barWrap.append(document.createTextNode("["), barFill, barEmpty, document.createTextNode("]"));
 
       const pctEl = termEl("span", "term-pac-pct");
-      const targetFilled = Math.max(1, Math.round((sk.pct / 100) * totalBlocks));
-      const initFilled = reduced ? targetFilled : 0;
+      const pctVal = Math.max(1, Math.min(100, Number(sk.pct) || 75));
+      const targetFilled = Math.max(1, Math.round((pctVal / 100) * totalBlocks));
+      const initFilled = startFilled ? targetFilled : 0;
       barFill.textContent = "#".repeat(initFilled);
       barEmpty.textContent = "-".repeat(totalBlocks - initFilled);
-      pctEl.textContent = reduced ? `${sk.pct}%` : "0%";
-      if (sk.pct >= 85) pctEl.classList.add("is-top");
+      pctEl.textContent = startFilled ? `${pctVal}%` : "0%";
+      if (pctVal >= 85) pctEl.classList.add("is-top");
 
       right.append(barWrap, pctEl);
       row.append(left, right);
-      list.append(row);
-      return { sk, barFill, barEmpty, pctEl };
-    });
+      return { row, barFill, barEmpty, pctEl, pctVal };
+    }
 
-    const footer = termEl("div", "term-pac-foot");
-    footer.hidden = !reduced;
-    footer.innerHTML = [
-      `<div class="term-pac-hook">(${items.length}/${items.length}) verifying skill levels &amp; project readiness...</div>`,
-      `<div class="term-pac-stage">:: Post-transaction summary: <span class="term-pac-hi">${items.length} tools synced</span> · Strongest in HTML/CSS (90%), Linux, Git, Docker &amp; CI/CD</div>`,
-    ].join("");
-
-    wrap.append(cmdRow, meta, list, footer);
-    outEl.append(wrap);
-    if (typeof scrollDownFn === "function") scrollDownFn();
-
-    if (reduced || !trackers.length) {
+    if (reduced || !items.length) {
+      items.forEach((sk) => {
+        const { row } = createSkillRow(sk, true);
+        row.classList.add("is-done");
+        list.append(row);
+      });
+      footer.hidden = false;
+      if (typeof scrollDownFn === "function") scrollDownFn();
       return;
     }
 
-    const totalFrames = 14;
-    for (let f = 1; f <= totalFrames; f++) {
+    // Sequential one-by-one package download feel (~365ms per skill)
+    const framesPerSkill = 6;
+    for (let i = 0; i < items.length; i++) {
       if (!outEl.isConnected) return;
-      const ratio = f / totalFrames;
-      trackers.forEach((t, idx) => {
-        const stagger = Math.max(0, Math.min(1, ratio * 1.25 - idx * 0.015));
-        const curPct = Math.round(t.sk.pct * stagger);
+      const item = createSkillRow(items[i], false);
+      item.row.classList.add("is-downloading");
+      list.append(item.row);
+      if (typeof scrollDownFn === "function") scrollDownFn();
+
+      for (let f = 1; f <= framesPerSkill; f++) {
+        if (!outEl.isConnected) return;
+        const ratio = f / framesPerSkill;
+        const curPct = Math.round(item.pctVal * ratio);
         const filled = Math.round((curPct / 100) * totalBlocks);
-        t.barFill.textContent = "#".repeat(filled);
-        t.barEmpty.textContent = "-".repeat(totalBlocks - filled);
-        t.pctEl.textContent = `${curPct}%`;
-      });
-      if (f % 4 === 0 && typeof scrollDownFn === "function") scrollDownFn();
-      await sleepMs(48);
+        item.barFill.textContent = "#".repeat(filled);
+        item.barEmpty.textContent = "-".repeat(totalBlocks - filled);
+        item.pctEl.textContent = `${curPct}%`;
+        await sleepMs(50);
+      }
+
+      if (!outEl.isConnected) return;
+      item.row.classList.remove("is-downloading");
+      item.row.classList.add("is-done");
+      if (i < items.length - 1) {
+        await sleepMs(65);
+      }
     }
 
     if (!outEl.isConnected) return;
-    trackers.forEach((t) => {
-      const filled = Math.round((t.sk.pct / 100) * totalBlocks);
-      t.barFill.textContent = "#".repeat(filled);
-      t.barEmpty.textContent = "-".repeat(totalBlocks - filled);
-      t.pctEl.textContent = `${t.sk.pct}%`;
-    });
     footer.hidden = false;
     if (typeof scrollDownFn === "function") scrollDownFn();
   }
@@ -1897,21 +2088,81 @@
   initDemoTerminal();
 
   function applyTerminalConfig(cfg) {
-    if (!cfg || !cfg.terminal) return;
-    const t = cfg.terminal;
-    if (t.name) PROFILE.name = t.name;
-    if (t.dob) PROFILE.dob = t.dob;
-    if (t.uname) PROFILE.uname = t.uname;
-    if (t.promptHost) PROFILE.promptHost = t.promptHost;
-    if (t.promptDir) PROFILE.promptDir = t.promptDir;
-    if (t.promptBranch) PROFILE.promptBranch = t.promptBranch;
-    if (Array.isArray(t.customCommands)) PROFILE.customCommands = t.customCommands;
+    if (!cfg || typeof cfg !== "object") return;
+
+    if (cfg.terminal && typeof cfg.terminal === "object") {
+      const t = cfg.terminal;
+      if (t.name) PROFILE.name = t.name;
+      if (t.dob) PROFILE.dob = t.dob;
+      if (t.uname) PROFILE.uname = t.uname;
+      if (t.promptHost) PROFILE.promptHost = t.promptHost;
+      if (t.promptDir) PROFILE.promptDir = t.promptDir;
+      if (t.promptBranch) PROFILE.promptBranch = t.promptBranch;
+      if (Array.isArray(t.customCommands)) PROFILE.customCommands = t.customCommands;
+    }
+
+    if (Array.isArray(cfg.customPages)) {
+      SITE_CUSTOM_PAGES = cfg.customPages;
+    }
+
+    if (cfg.appData && typeof cfg.appData === "object") {
+      const ad = cfg.appData;
+      if (ad.portfolioUrl) EXECUTE_TARGET_URL = ad.portfolioUrl;
+      if (ad.githubUrl) HOME_APPS.github.followUrl = ad.githubUrl;
+      if (ad.githubHandle) HOME_APPS.github.title = `GitHub · ${ad.githubHandle}`;
+      if (ad.instagramUrl) {
+        HOME_APPS.instagram.showLink = ad.instagramUrl;
+        HOME_APPS.instagram.followUrl = ad.instagramUrl;
+      }
+      if (ad.instagramHandle) HOME_APPS.instagram.title = `Instagram · ${ad.instagramHandle}`;
+      if (ad.snapchatUrl) HOME_APPS.snapchat.followUrl = ad.snapchatUrl;
+      if (ad.snapchatHandle) HOME_APPS.snapchat.title = `Snapchat · ${ad.snapchatHandle}`;
+      if (ad.email) {
+        currentEmailAddress = ad.email;
+        const addrEl = emailToast && emailToast.querySelector(".email-toast-addr");
+        const gmailBtn = emailToast && emailToast.querySelector(".email-toast-btn-primary");
+        if (addrEl) {
+          addrEl.href = `mailto:${ad.email}`;
+          addrEl.textContent = ad.email;
+        }
+        if (gmailBtn) {
+          gmailBtn.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(ad.email)}`;
+        }
+      }
+    }
+
+    if (window.ResumeCommands && typeof window.ResumeCommands.configure === "function") {
+      window.ResumeCommands.configure(cfg.terminalData, cfg.appData);
+    }
+
+    if (cfg.terminalData && cfg.terminalData.fullName) {
+      PROFILE.name = cfg.terminalData.fullName.toUpperCase();
+    }
 
     if (mainSession) mainSession.refreshPromptMeta();
 
-    const fullTitle = `${PROFILE.promptHost}: ${PROFILE.promptDir}`;
+    const ui = cfg.uiConfig && typeof cfg.uiConfig === "object" ? cfg.uiConfig : {};
+    const fullTitle = ui.windowTitle || `${PROFILE.promptHost}: ${PROFILE.promptDir}`;
     if (windowTitleEl) windowTitleEl.textContent = fullTitle;
     document.title = fullTitle;
+
+    const lsWelcome = document.querySelector(".lockscreen-welcome");
+    const lsBtn = document.getElementById("lockscreen-login-btn");
+    const lsTopLabel = document.querySelector("#lockscreen-top-ext-btn span");
+    if (lsWelcome && ui.lockWelcome) lsWelcome.textContent = ui.lockWelcome;
+    if (lsBtn && ui.lockButtonText) lsBtn.textContent = ui.lockButtonText;
+    if (lsTopLabel && ui.lockTopLabel) lsTopLabel.textContent = ui.lockTopLabel;
+
+    if (activitiesBtn && typeof ui.showActivitiesBtn === "boolean") {
+      activitiesBtn.hidden = !ui.showActivitiesBtn;
+    }
+
+    if (window.DashPrefs && typeof window.DashPrefs.applyAdminConfig === "function") {
+      window.DashPrefs.applyAdminConfig(cfg);
+    }
+    if (window.DeviceDashboard && typeof window.DeviceDashboard.applyUiConfig === "function") {
+      window.DeviceDashboard.applyUiConfig(cfg.uiConfig);
+    }
 
     const actBar = document.querySelector(".activities-card-bar");
     const actUser = document.querySelector(".pl-user-mini");

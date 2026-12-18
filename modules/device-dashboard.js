@@ -550,9 +550,50 @@
     }
   }
 
+  let uiConfigState = {
+    showHomeWidgets: true,
+    dashPanels: { system: true, battery: true, network: true, speed: true },
+  };
+
+  function applyUiConfig(nextUi) {
+    if (!nextUi || typeof nextUi !== "object") return;
+    const dp = nextUi.dashPanels && typeof nextUi.dashPanels === "object" ? nextUi.dashPanels : {};
+    uiConfigState = {
+      showHomeWidgets: nextUi.showHomeWidgets !== false,
+      dashPanels: {
+        system: dp.system !== false,
+        battery: dp.battery !== false,
+        network: dp.network !== false,
+        speed: dp.speed !== false,
+      },
+    };
+    syncAll();
+  }
+
+  function applyPanelVisibility() {
+    if (widgetsEl) {
+      widgetsEl.hidden = !uiConfigState.showHomeWidgets;
+    }
+    const panelMap = {
+      "dash-sec-system": uiConfigState.dashPanels.system,
+      "dash-sec-battery": uiConfigState.dashPanels.battery,
+      "dash-sec-network": uiConfigState.dashPanels.network,
+      "dash-sec-speed": uiConfigState.dashPanels.speed,
+    };
+    Object.entries(panelMap).forEach(([secId, visible]) => {
+      const card = document.getElementById(secId);
+      if (card) card.hidden = !visible;
+      if (dashEl) {
+        const chip = dashEl.querySelector(`.dash-nav-chip[data-dash-jump="${secId}"]`);
+        if (chip) chip.hidden = !visible;
+      }
+    });
+  }
+
   function syncAll() {
     const prefs = global.DashPrefs.get();
     applyThemeAndPrefs(prefs);
+    applyPanelVisibility();
     const bat = global.BatteryMonitor.getState();
     const net = global.NetworkMonitor.getState();
     renderPanelBattery(bat);
@@ -621,6 +662,7 @@
   global.DeviceDashboard = {
     init,
     syncAll,
+    applyUiConfig,
     jumpToSection,
     focusAddShortcutForm,
   };

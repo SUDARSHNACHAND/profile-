@@ -620,6 +620,7 @@
         freeX: clamp(16 + (nextCell % 5) * 14, 4, 86),
         freeY: clamp(8 + Math.floor(nextCell / 5) * 18, 4, 82),
         removable: true,
+        localCustom: true,
       };
       return { shortcuts: [...prefs.shortcuts, newItem] };
     });
