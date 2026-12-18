@@ -9,8 +9,7 @@ window.notificationConfig = {
     "sudhanfetch",
     "projects",
     "skills",
-    "resume",
-    "execute"
+    "resume"
   ],
   "speed": 5,
   "startDelayMs": 450,
