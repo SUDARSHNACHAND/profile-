@@ -24,7 +24,8 @@
       "sudhanfetch",
       "projects",
       "skills",
-      "resume"
+      "resume",
+      "execute"
     ],
     "speed": 5,
     "startDelayMs": 450,
